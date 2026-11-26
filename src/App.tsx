@@ -317,26 +317,24 @@ function App() {
   ];
   // +1 for the hero slide prepended before the PDF pages
   const housingTimelineCount = housingTimelineSlides.length + 1;
-  /** Extra scroll distance per slide so each step feels like its own action (longer page). */
-  const housingTimelineVhPerSlide = 165;
   const { scrollYProgress: housingTimelineScrollY } = useScroll({
     target: housingTimelineRef,
     offset: ["start start", "end end"]
   });
-  // One equal segment per slide: [0,1) → step 0, [1/7,2/7) → step 1, … (not round(v*6), which skews early).
-  const [housingTimelineStepInt, setHousingTimelineStepInt] = useState(0);
-  const [housingTimelineLocalProgress, setHousingTimelineLocalProgress] = useState(0);
-  useMotionValueEvent(housingTimelineScrollY, 'change', (v) => {
-    const idx = Math.min(housingTimelineCount - 1, Math.floor(v * housingTimelineCount));
-    setHousingTimelineStepInt(idx);
-    setHousingTimelineLocalProgress(v * housingTimelineCount - idx);
+  // Snap horizontal movement so each stop is a full page.
+  const housingTimelineStep = useTransform(housingTimelineScrollY, (v) => {
+    const maxStep = housingTimelineCount - 1;
+    return Math.max(0, Math.min(maxStep, Math.round(v * maxStep)));
   });
-  useEffect(() => {
-    const v = housingTimelineScrollY.get();
-    const idx = Math.min(housingTimelineCount - 1, Math.floor(v * housingTimelineCount));
-    setHousingTimelineStepInt(idx);
-    setHousingTimelineLocalProgress(v * housingTimelineCount - idx);
-  }, [housingTimelineScrollY, housingTimelineCount]);
+  const housingTimelineStepSmooth = useSpring(housingTimelineStep, {
+    stiffness: 130,
+    damping: 24,
+    mass: 0.9,
+  });
+  const housingTimelineX = useTransform(
+    housingTimelineStepSmooth,
+    (step) => `-${(step / housingTimelineCount) * 100}%`
+  );
 
   // Hero slide (slide 0) parallax / fade-out driven by timeline scroll
   const _heroStep0 = 1 / housingTimelineCount;
@@ -373,10 +371,11 @@ function App() {
     target: journeyStickyRef,
     offset: ['start start', 'end end'],
   });
-  // Map most of the sticky scroll (≈5%–88%) to full 0→1 so the sequence completes while scrolling down.
-  const journeyCompressMV = useTransform(journeyScrollY, [0, 0.05, 0.88, 1], [0, 0, 1, 1], { clamp: true });
+  // Narrow active range (0.3→0.58) = fast snap in. Long hold after (0.58→1) = slow out feel.
+  const journeyCompressMV = useTransform(journeyScrollY, [0, 0.3, 0.58, 1], [0, 0, 1, 1], { clamp: true });
+  const journeyCompressSmooth = useSpring(journeyCompressMV, { stiffness: 260, damping: 38 });
   const [journeyCompress, setJourneyCompress] = useState(0);
-  useMotionValueEvent(journeyCompressMV, 'change', (v) => setJourneyCompress(v));
+  useMotionValueEvent(journeyCompressSmooth, 'change', (v) => setJourneyCompress(v));
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -1616,135 +1615,81 @@ function App() {
                   className="relative my-[var(--space-xxxl)] w-screen"
                   style={{
                     marginLeft: 'calc(50% - 50vw)',
-                    height: `${housingTimelineCount * housingTimelineVhPerSlide}vh`,
+                    height: `${housingTimelineCount * 100}vh`,
                   }}
                 >
-                  <div className="sticky top-0 h-screen overflow-hidden bg-[var(--color-bg)] z-10">
-                    <div className="relative h-screen w-full">
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={housingTimelineStepInt}
-                          className="absolute inset-0"
-                          initial={{ y: '14vh', opacity: 0 }}
-                          animate={{ y: '0vh', opacity: 1 }}
-                          exit={{ y: '-14vh', opacity: 0 }}
-                          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  <div className="sticky top-0 h-screen flex items-center overflow-hidden bg-[var(--color-bg)] z-10">
+                    <motion.div style={{ x: housingTimelineX, width: `${housingTimelineCount * 100}vw` }} className="flex h-full">
+
+                      {/* ── Slide 0: project hero ── */}
+                      <div className="w-screen h-full flex items-center justify-center px-[var(--space-xl)]">
+                        <div
+                          className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-[var(--space-xxl)] items-center"
                         >
-                          {housingTimelineStepInt === 0 ? (
-                            <div className="h-screen w-full flex items-center justify-center px-[var(--space-xl)]">
-                              <div
-                                className="w-full max-w-6xl grid gap-[var(--space-xxl)]"
-                                style={{ gridTemplateColumns: '1fr 1fr', alignItems: 'center' }}
-                              >
-                                <motion.div
-                                  style={{ y: heroImgY, x: heroImgX, opacity: heroImgOp }}
-                                  className="flex justify-center"
-                                >
-                                  <img
-                                    src={publicUrl('housing-hero-mockup.png')}
-                                    alt="Housing app — Week 1 screen"
-                                    style={{ maxHeight: '72vh', width: 'auto', filter: 'drop-shadow(0 32px 64px rgba(0,0,0,0.18))' }}
-                                  />
-                                </motion.div>
-
-                                <div className="flex flex-col gap-[var(--space-lg)]">
-                                  <motion.div style={{ y: heroTagY, opacity: heroTagOp }} className="flex gap-[var(--space-sm)] flex-wrap">
-                                    {['UI System', 'UX Research', 'Prototyping'].map((tag) => (
-                                      <span
-                                        key={tag}
-                                        className="font-mono text-[0.65rem] tracking-widest uppercase px-3 py-1 rounded-full border"
-                                        style={{ borderColor: 'rgba(0,0,0,0.18)', color: 'var(--color-text-muted)' }}
-                                      >{tag}</span>
-                                    ))}
-                                  </motion.div>
-
-                                  <motion.h2
-                                    style={{ y: heroTxtY, opacity: heroTxtOp, fontSize: 'clamp(2.2rem, 4.5vw, 3.8rem)', color: 'var(--color-text)' }}
-                                    className="font-bold leading-[1.05] tracking-tight m-0"
-                                  >
-                                    Housing Solutions
-                                    <br />
-                                    <span style={{ color: 'var(--color-accent-primary)' }}>for International Students</span>
-                                  </motion.h2>
-
-                                  <motion.p
-                                    style={{ y: heroTxtY, opacity: heroTxtOp, color: 'var(--color-text-muted)' }}
-                                    className="text-[1.1rem] leading-relaxed max-w-md m-0"
-                                  >
-                                    A timeline-based tool designed to guide international college students through NYC's off-campus housing process — from landing to lease.
-                                  </motion.p>
-
-                                  <motion.p
-                                    style={{ color: 'var(--color-text-muted)', y: heroTxtY, opacity: heroTxtOp }}
-                                    className="type-caption m-0"
-                                  >
-                                    Scroll to view process ↓
-                                  </motion.p>
-                                </div>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="h-screen w-full flex flex-col justify-center items-center px-[var(--space-xl)] py-[var(--space-xxxl)] overflow-hidden">
-                              <div className="max-w-5xl w-full">
-                                <img
-                                  src={publicUrl(housingTimelineSlides[housingTimelineStepInt - 1])}
-                                  alt={`Housing slide ${housingTimelineStepInt}`}
-                                  className="w-full rounded-2xl shadow-2xl object-contain"
-                                  style={{ maxHeight: '76vh' }}
-                                />
-                              </div>
-                            </div>
-                          )}
-                        </motion.div>
-                      </AnimatePresence>
-                      <div
-                        className="pointer-events-none absolute left-0 right-0 z-20 px-[var(--space-lg)] pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-                        style={{ bottom: '5px' }}
-                        aria-hidden
-                      >
-                        <div className="mx-auto max-w-5xl flex flex-col gap-3">
-                          <div className="flex items-baseline justify-between gap-4">
-                            <span className="type-caption tracking-[0.12em] text-[var(--color-text-muted)]">
-                              ACTION {housingTimelineStepInt + 1} / {housingTimelineCount}
-                            </span>
-                            <span className="type-caption text-[var(--color-text-muted)] tabular-nums">
-                              {Math.round(
-                                ((housingTimelineStepInt + housingTimelineLocalProgress) / housingTimelineCount) * 100,
-                              )}
-                              %
-                            </span>
-                          </div>
-                          <div
-                            className="h-[3px] w-full rounded-full overflow-hidden"
-                            style={{ background: 'rgba(0,0,0,0.08)' }}
+                          <motion.div
+                            style={{ y: heroImgY, x: heroImgX, opacity: heroImgOp }}
+                            className="flex justify-center"
                           >
-                            <div
-                              className="h-full rounded-full transition-[width] duration-75 ease-out"
-                              style={{
-                                width: `${((housingTimelineStepInt + housingTimelineLocalProgress) / housingTimelineCount) * 100}%`,
-                                background: 'var(--color-accent-primary)',
-                              }}
+                            <img
+                              src={publicUrl('housing-hero-mockup.png')}
+                              alt="Housing app — Week 1 screen"
+                              style={{ maxHeight: '72vh', width: 'auto', filter: 'drop-shadow(0 32px 64px rgba(0,0,0,0.18))' }}
                             />
-                          </div>
-                          <div className="flex justify-center gap-2 flex-wrap">
-                            {Array.from({ length: housingTimelineCount }, (_, i) => (
-                              <span
-                                key={i}
-                                className="h-1.5 rounded-full transition-[width,opacity] duration-200"
-                                style={{
-                                  width: i === housingTimelineStepInt ? '1.5rem' : '0.375rem',
-                                  opacity: i <= housingTimelineStepInt ? 1 : 0.35,
-                                  background:
-                                    i === housingTimelineStepInt
-                                      ? 'var(--color-accent-primary)'
-                                      : 'currentColor',
-                                }}
-                              />
-                            ))}
+                          </motion.div>
+
+                          <div className="flex flex-col gap-[var(--space-lg)]">
+                            <motion.div style={{ y: heroTagY, opacity: heroTagOp }} className="flex gap-[var(--space-sm)] flex-wrap">
+                              {['UI System', 'UX Research', 'Prototyping'].map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="font-mono text-[0.65rem] tracking-widest uppercase px-3 py-1 rounded-full border"
+                                  style={{ borderColor: 'rgba(0,0,0,0.18)', color: 'var(--color-text-muted)' }}
+                                >{tag}</span>
+                              ))}
+                            </motion.div>
+
+                            <motion.h2
+                              style={{ y: heroTxtY, opacity: heroTxtOp, fontSize: 'clamp(2.2rem, 4.5vw, 3.8rem)', color: 'var(--color-text)' }}
+                              className="font-bold leading-[1.05] tracking-tight m-0"
+                            >
+                              Housing Solutions
+                              <br />
+                              <span style={{ color: 'var(--color-accent-primary)' }}>for International Students</span>
+                            </motion.h2>
+
+                            <motion.p
+                              style={{ y: heroTxtY, opacity: heroTxtOp, color: 'var(--color-text-muted)' }}
+                              className="text-[1.1rem] leading-relaxed max-w-md m-0"
+                            >
+                              A timeline-based tool designed to guide international college students through NYC's off-campus housing process — from landing to lease.
+                            </motion.p>
+
+                            <motion.p
+                              style={{ color: 'var(--color-text-muted)', y: heroTxtY, opacity: heroTxtOp }}
+                              className="type-caption m-0"
+                            >
+                              Scroll to view process →
+                            </motion.p>
                           </div>
                         </div>
                       </div>
-                    </div>
+
+                      {housingTimelineSlides.map((img, idx) => (
+                        <div key={img} className="w-screen h-full flex flex-col justify-center items-center px-[var(--space-xl)] py-[var(--space-xxxl)]">
+                          <div className="max-w-5xl w-full">
+                            <img
+                              src={publicUrl(img)}
+                              alt={`Housing slide ${idx + 1}`}
+                              className="w-full rounded-2xl shadow-2xl object-contain"
+                              style={{ maxHeight: '76vh' }}
+                            />
+                            <p className="type-caption mt-[var(--space-sm)] text-[var(--color-text-muted)]">
+                              {`PAGE ${idx + 1} / ${housingTimelineSlides.length}`}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </motion.div>
                   </div>
                 </div>
 
