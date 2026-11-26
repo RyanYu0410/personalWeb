@@ -25,6 +25,9 @@ import InteractiveThreeSpine from './components/InteractiveThreeSpine';
 import ProjectStudy from './components/ProjectStudy';
 import { mirrorStudy, noteBlockStudy } from './content/projectStudies';
 import PullBackStudy from './components/PullBackStudy';
+import { BoardCompare, BuiltBoard, CrowdBand, FeedDiagram, LiveBoard, PhoneScreens, RideTimeline, VersionSplit } from './components/TrainBoard';
+import { Bullet, Sign, StatBoard, StripMap } from './components/MtaSign';
+import { MTA_FONT, lineFor, lines } from './components/mtaLines';
 import ColorBends from './components/ColorBends';
 import BlurText from './components/BlurText';
 import { useT } from './i18n/useT';
@@ -1787,24 +1790,21 @@ function App() {
             {workDetailId === 'page-noteblock' && <ProjectStudy project={noteBlockStudy} />}
             {workDetailId === 'page-pullback' && <PullBackStudy />}
             {workDetailId === 'page-train' && (
-              <>
+              <div className="mta-page" style={{ fontFamily: MTA_FONT }}>
                 {/* Hero */}
-                <div className="flex flex-col md:flex-row gap-[var(--space-lg)] mb-[var(--space-xxxl)] items-start">
-                  <div className="flex-1 min-w-0 pt-[var(--space-md)]">
+                <div className="mb-[var(--space-xxxl)]">
+                  <div className="pt-[var(--space-md)] mb-[var(--space-lg)]">
                     <h1 className="type-h1">{String(t('trainHeroName'))}</h1>
                     <div className="flex gap-[var(--space-md)] mt-[var(--space-lg)]">
                       <span className="type-caption">{String(t('trainYear'))}</span>
                       <span className="type-caption">{String(t('trainRole'))}</span>
                     </div>
                   </div>
-                  <div className="w-full md:w-[55%] shrink-0">
-                    <img
-                      src="./train-hero.png"
-                      alt="MTA Live Arrivals hero — G train route map"
-                      className="w-full rounded-xl object-cover"
-                      style={{ aspectRatio: '4 / 3' }}
-                    />
-                  </div>
+                  <img
+                    src="./mta/single-screen.jpg"
+                    alt="A single portrait arrival board on a subway platform, with the 1 train listed as arriving now"
+                    className="w-full rounded-xl"
+                  />
                 </div>
 
                 {/* Overview */}
@@ -1822,18 +1822,199 @@ function App() {
                   transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
                 >
                   <p className="font-bold leading-[1.1] tracking-tight text-[var(--color-text)]" style={{ fontSize: 'clamp(2.5rem, 8vw, 6rem)' }}>
-                    Real-Time
+                    {String(t('trainStatement1'))}
                   </p>
-                  <p className="font-bold leading-[1.1] tracking-tight text-[var(--color-accent-primary)]" style={{ fontSize: 'clamp(2.5rem, 8vw, 6rem)', marginTop: '-13px', marginBottom: '-13px' }}>
-                    MTA Live
+                  <p className="font-bold leading-[1.1] tracking-tight" style={{ fontSize: 'clamp(2.5rem, 8vw, 6rem)', marginTop: '-13px', marginBottom: '-13px', color: lines.A.bg }}>
+                    {String(t('trainStatement2'))}
                   </p>
                   <p className="text-right mt-[var(--space-xs)]" style={{ marginTop: '-11px', marginBottom: '-18px' }}>
-                    <span className="text-[var(--color-accent-secondary)] font-semibold tracking-wide" style={{ fontSize: 'clamp(1.2rem, 2.5vw, 1.8rem)' }}>22 lines &middot; 472 stations</span>
+                    <span className="font-semibold tracking-wide" style={{ fontSize: 'clamp(1.2rem, 2.5vw, 1.8rem)', color: '#00933C' }}>{String(t('trainStatement3'))}</span>
                   </p>
                   <p className="font-bold leading-[1.1] tracking-tight text-[var(--color-text)] text-right mt-[var(--space-xs)]" style={{ fontSize: 'clamp(2.5rem, 8vw, 6rem)' }}>
-                    Arrivals
+                    {String(t('trainStatement4'))}
                   </p>
                 </motion.div>
+
+                {/* Crowd: the core problem */}
+                <section className="mb-[var(--space-xxl)]">
+                  <CrowdBand />
+                </section>
+
+                {/* Numbers */}
+                <div className="mb-[var(--space-xxxl)]">
+                  <StatBoard items={([
+                    ['trainStat1', 'trainStat1Sub'],
+                    ['trainStat2', 'trainStat2Sub'],
+                    ['trainStat3', 'trainStat3Sub'],
+                    ['trainStat4', 'trainStat4Sub'],
+                  ] as const).map(([head, sub]) => ({ head: String(t(head)), sub: String(t(sub)) }))} />
+                </div>
+
+                {/* Goals */}
+                <motion.section
+                  className="mb-[var(--space-xxxl)]"
+                  initial={{ opacity: 0, y: 40 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-10% 0px' }}
+                  transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                >
+                  <Sign as="h4" className="mb-[var(--space-md)]">{String(t('trainGoalsLabel'))}</Sign>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--space-lg)]">
+                    {(['trainGoalA', 'trainGoalB'] as const).map((key, i) => (
+                      <div key={key} className="border border-black/10 rounded-2xl px-[var(--space-lg)] py-[var(--space-md)] bg-black/[0.03]">
+                        <p className="flex items-center gap-[8px] font-bold text-[0.95rem] mb-[var(--space-sm)]" style={{ fontFamily: MTA_FONT }}><Bullet label={i === 0 ? 'A' : 'B'} color={i === 0 ? lines.A : lines.B} size={28} />Goal {i === 0 ? 'A' : 'B'}</p>
+                        <p className="text-[1.1rem] leading-relaxed">{String(t(key))}</p>
+                      </div>
+                    ))}
+                  </div>
+                </motion.section>
+
+                {/* Two versions */}
+                <motion.section
+                  className="mb-[var(--space-xxxl)]"
+                  initial={{ opacity: 0, y: 40 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-10% 0px' }}
+                  transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                >
+                  <Sign className="mb-[var(--space-lg)]">{String(t('trainVersionsLabel'))}</Sign>
+                  <VersionSplit />
+                </motion.section>
+
+                {/* Process */}
+                <motion.section
+                  className="mb-[var(--space-xxxl)]"
+                  initial={{ opacity: 0, y: 40 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-10% 0px' }}
+                  transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                >
+                  <Sign className="mb-[var(--space-lg)]">{String(t('trainProcessLabel'))}</Sign>
+                  <div className="mb-[var(--space-xxl)]">
+                    <StripMap stops={([
+                      ['trainProcess1', 'trainProcess1Text'],
+                      ['trainProcess2', 'trainProcess2Text'],
+                      ['trainProcess3', 'trainProcess3Text'],
+                      ['trainProcess4', 'trainProcess4Text'],
+                      ['trainProcess5', 'trainProcess5Text'],
+                    ] as const).map(([head, sub]) => ({ head: String(t(head)), sub: String(t(sub)) }))} />
+                  </div>
+                  <blockquote className="relative m-0 max-w-4xl rounded-[3px] bg-[#111] px-[var(--space-lg)] pb-[var(--space-lg)] pt-[calc(var(--space-lg)+6px)] text-white" style={{ fontFamily: MTA_FONT }}>
+                    <span className="absolute left-0 right-0 top-[8px] h-px bg-white/80" aria-hidden />
+                    <p className="m-0 font-bold leading-snug tracking-tight" style={{ fontSize: 'clamp(1.15rem, 2vw, 1.5rem)' }}>&ldquo;{String(t('trainQuote'))}&rdquo;</p>
+                  </blockquote>
+                </motion.section>
+
+                {/* System */}
+                <motion.section
+                  className="mb-[var(--space-xxxl)]"
+                  initial={{ opacity: 0, y: 40 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-10% 0px' }}
+                  transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                >
+                  <Sign as="h4" className="mb-[var(--space-md)]">{String(t('trainFeedLabel'))}</Sign>
+                  <div className="-mx-[var(--space-md)] overflow-x-auto px-[var(--space-md)] md:mx-0 md:overflow-visible md:px-0">
+                    <div className="min-w-[560px]">
+                      <FeedDiagram />
+                    </div>
+                  </div>
+                </motion.section>
+
+                {/* Ride the line: pinned layer-by-layer timeline */}
+                <RideTimeline />
+
+                {/* Version 01: station board */}
+                <section className="mb-[var(--space-xxxl)]">
+                  <Sign size="lg" bullets={[{ label: '1', color: lineFor(0), diamond: true }, { label: 'G', color: lines.G }]} className="mb-[var(--space-xxl)]">{String(t('trainStationLabel'))}</Sign>
+
+                  <motion.div
+                    className="mb-[var(--space-xxl)]"
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-10% 0px' }}
+                    transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                  >
+                    <Sign as="h4" className="mb-[var(--space-md)]">{String(t('trainCompareLabel'))}</Sign>
+                    <BoardCompare />
+                  </motion.div>
+
+                  <motion.div
+                    className="mb-[var(--space-xxl)]"
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-10% 0px' }}
+                    transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                  >
+                    <Sign as="h4" className="mb-[var(--space-md)]">{String(t('trainLiveLabel'))}</Sign>
+                    <LiveBoard />
+                  </motion.div>
+
+                  <motion.div
+                    className="mb-[var(--space-xxl)]"
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-10% 0px' }}
+                    transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                  >
+                    <Sign as="h4" className="mb-[var(--space-md)]">{String(t('trainStationBuilt'))}</Sign>
+                    <BuiltBoard />
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-10% 0px' }}
+                    transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                  >
+                    <Sign as="h4" className="mb-[var(--space-md)]">{String(t('trainBoardLabel'))}</Sign>
+                    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] gap-[var(--space-xl)] items-end">
+                      <img
+                        src="./mta/two-screens.jpg"
+                        alt="Two portrait boards on a tiled station wall: the R line stop list, and service status beside it"
+                        className="w-full rounded-xl"
+                      />
+                      <div className="flex flex-col gap-[var(--space-lg)]">
+                        {([
+                          ['01', 'trainBoardTwo', 'trainBoardTwoCap'],
+                          ['02', 'trainBoardOne', 'trainBoardOneCap'],
+                        ] as const).map(([n, head, cap]) => (
+                          <div key={head} className="border-t border-black/10 pt-[var(--space-md)]">
+                            <Bullet label={Number(n)} color={n === '01' ? lines.R : lines['7']} size={24} className="mb-[var(--space-sm)]" />
+                            <p className="text-[1.1rem] font-medium leading-snug mb-[var(--space-xs)]">{String(t(head))}</p>
+                            <p className="text-[0.95rem] text-[var(--color-text-muted)] leading-relaxed">{String(t(cap))}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                </section>
+
+                {/* Version 02: phone */}
+                <section className="mb-[var(--space-xxxl)]">
+                  <Sign size="lg" bullets={[{ label: '2', color: lineFor(1), diamond: true }, { label: 'G', color: lines.G }]} className="mb-[var(--space-md)]">{String(t('trainPhoneLabel'))}</Sign>
+                  <p className="text-[1.2rem] max-w-3xl leading-relaxed mb-[var(--space-xxl)]">{String(t('trainPhoneIntro'))}</p>
+
+                  <div className="mb-[var(--space-xxl)]">
+                    <PhoneScreens />
+                  </div>
+
+                  <motion.figure
+                    className="m-0"
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-10% 0px' }}
+                    transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                  >
+                    <div className="overflow-hidden rounded-2xl bg-black" style={{ boxShadow: '0 0 0 6px #1B1B22' }}>
+                      <img src="./mta/screens/station-gline.jpg" alt="Horizontal G line route map from Church Av to Court Sq with crowd icons at each stop" loading="lazy" className="block w-full" />
+                    </div>
+                    <figcaption className="mt-[var(--space-md)] max-w-2xl">
+                      <p className="text-[1.1rem] font-medium leading-snug mb-[2px]">{String(t('trainPhoneWide'))}</p>
+                      <p className="text-[0.95rem] text-[var(--color-text-muted)] leading-relaxed">{String(t('trainPhoneWideSub'))}</p>
+                    </figcaption>
+                  </motion.figure>
+                </section>
 
                 {/* Video embed */}
                 <motion.div
@@ -1844,7 +2025,7 @@ function App() {
                   transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
                 >
                   <div className="flex flex-col items-center gap-[var(--space-sm)]">
-                    <h3 className="type-caption m-0 w-full text-left" style={{ maxWidth: 'min(100%, 40rem)' }}>{String(t('trainVideoLabel'))}</h3>
+                    <div className="w-full" style={{ maxWidth: 'min(100%, 40rem)' }}><Sign>{String(t('trainVideoLabel'))}</Sign></div>
                     <div
                       className="relative overflow-hidden bg-black rounded-xl"
                       style={{ width: 'min(100%, 40rem)', aspectRatio: '16 / 9' }}
@@ -1871,119 +2052,6 @@ function App() {
                   </div>
                 </motion.div>
 
-                {/* Key Features */}
-                <motion.section
-                  className="mb-[var(--space-xxxl)]"
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-10% 0px' }}
-                  transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-                >
-                  <h3 className="type-caption text-[1.1rem] tracking-wider mb-[var(--space-lg)]">{String(t('trainFeaturesLabel'))}</h3>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-md)]">
-                    {([
-                      { label: String(t('trainFeatureLiveArrivals')), detail: String(t('trainFeatureLiveArrivalsDesc')), accent: 'var(--color-accent-primary)' },
-                      { label: String(t('trainFeatureRouteMap')), detail: String(t('trainFeatureRouteMapDesc')), accent: 'var(--color-accent-secondary)' },
-                      { label: String(t('trainFeatureStationFinder')), detail: String(t('trainFeatureStationFinderDesc')), accent: 'var(--color-accent-tertiary)' },
-                      { label: String(t('trainFeatureServiceStatus')), detail: String(t('trainFeatureServiceStatusDesc')), accent: 'var(--color-accent-primary)' },
-                    ]).map(({ label, detail, accent }, idx) => (
-                      <motion.div
-                        key={idx}
-                        className="group relative rounded-2xl p-[var(--space-md)] overflow-hidden cursor-default select-none border border-black/12 hover:border-[var(--color-accent-primary)]/40 hover:bg-[var(--color-accent-primary)]/5"
-                        style={{ minHeight: '10rem', transition: 'border-color 0.25s, background 0.25s' }}
-                        initial={{ opacity: 0, y: 16 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.4 }}
-                        transition={{ duration: 0.5, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                        whileHover={{ y: -4, transition: { duration: 0.22, ease: 'easeOut' } }}
-                      >
-                        <span
-                          className="absolute top-3 right-4 font-bold leading-none pointer-events-none"
-                          style={{ fontSize: '3.8rem', lineHeight: 1, color: accent, opacity: 0.1 }}
-                        >
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
-                        <p
-                          className="text-[1.1rem] font-medium leading-snug relative z-10 pt-[3.2rem]"
-                          style={{ transition: 'transform 0.22s ease, opacity 0.22s ease' }}
-                        >
-                          {label}
-                        </p>
-                        <p
-                          className="text-[0.88rem] text-[var(--color-text-muted)] leading-snug relative z-10 overflow-hidden opacity-0 group-hover:opacity-100 max-h-0 group-hover:max-h-28 mt-0 group-hover:mt-[var(--space-xs)]"
-                          style={{ transition: 'max-height 0.35s ease, opacity 0.25s ease, margin 0.3s ease' }}
-                        >
-                          {detail}
-                        </p>
-                      </motion.div>
-                    ))}
-                  </div>
-                </motion.section>
-
-                {/* G-Line Route Map SVG */}
-                <motion.section
-                  className="mb-[var(--space-xxxl)]"
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-10% 0px' }}
-                  transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-                >
-                  <h3 className="type-caption text-[1.1rem] tracking-wider mb-[var(--space-lg)]">G LINE ROUTE MAP</h3>
-                  <div className="border border-black/10 rounded-2xl overflow-hidden p-[var(--space-lg)]">
-                    <svg viewBox="0 0 720 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full" aria-label="G line route map: Church Av to Court Sq" preserveAspectRatio="xMidYMid meet">
-                      {/* Main line */}
-                      <motion.line
-                        x1="40" y1="60" x2="680" y2="60"
-                        stroke="#6CBE45" strokeWidth="4" strokeLinecap="round"
-                        initial={{ pathLength: 0, opacity: 0 }}
-                        whileInView={{ pathLength: 1, opacity: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
-                      />
-                      {/* Station nodes */}
-                      {[
-                        { name: 'Church Av', x: 40 },
-                        { name: 'Beverly Rd', x: 120 },
-                        { name: 'Ft Hamilton', x: 200 },
-                        { name: '15th St', x: 280 },
-                        { name: '4th Av–9th St', x: 360 },
-                        { name: 'Smith–9th St', x: 440 },
-                        { name: 'Bergen St', x: 520 },
-                        { name: 'Hoyt–Sch', x: 600 },
-                        { name: 'Court Sq', x: 680 },
-                      ].map((station, i) => (
-                        <motion.g
-                          key={station.name}
-                          initial={{ opacity: 0, scale: 0 }}
-                          whileInView={{ opacity: 1, scale: 1 }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 0.35, delay: 0.3 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-                          style={{ transformOrigin: `${station.x}px 60px` }}
-                        >
-                          <circle cx={station.x} cy={60} r={8} fill="#6CBE45" fillOpacity={i === 0 || i === 8 ? 1 : 0.2} stroke="#6CBE45" strokeWidth={2} />
-                          <circle cx={station.x} cy={60} r={4} fill="white" />
-                          <text
-                            x={station.x}
-                            y={i % 2 === 0 ? 38 : 90}
-                            textAnchor="middle"
-                            dominantBaseline="central"
-                            fill="currentColor"
-                            fontSize="8"
-                            fontWeight={i === 0 || i === 8 ? '700' : '500'}
-                            opacity={i === 0 || i === 8 ? 0.9 : 0.55}
-                          >
-                            {station.name}
-                          </text>
-                        </motion.g>
-                      ))}
-                      {/* Direction indicators */}
-                      <text x="40" y="108" textAnchor="middle" fill="#6CBE45" fontSize="7" fontWeight="600" opacity="0.7">SOUTH</text>
-                      <text x="680" y="108" textAnchor="middle" fill="#6CBE45" fontSize="7" fontWeight="600" opacity="0.7">NORTH</text>
-                    </svg>
-                  </div>
-                </motion.section>
-
                 {/* Live Demo */}
                 <motion.div
                   className="mb-[var(--space-xxxl)] flex flex-col items-center gap-[var(--space-md)] py-[var(--space-xxl)] border-t border-b border-black/8"
@@ -1992,7 +2060,7 @@ function App() {
                   viewport={{ once: true, margin: '-10% 0px' }}
                   transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
                 >
-                  <p className="type-caption text-[1.1rem] tracking-wider">{String(t('trainDemoLabel'))}</p>
+                  <Sign as="p">{String(t('trainDemoLabel'))}</Sign>
                   <a
                     href={trainProject.liveUrl}
                     target="_blank"
@@ -2012,7 +2080,7 @@ function App() {
                   viewport={{ once: true, margin: '-10% 0px' }}
                   transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
                 >
-                  <h3 className="type-caption text-[1.1rem] tracking-wider mb-[var(--space-sm)]">{String(t('trainReflectionLabel'))}</h3>
+                  <Sign className="mb-[var(--space-sm)]">{String(t('trainReflectionLabel'))}</Sign>
                   <p className="text-[1.2rem] max-w-4xl leading-relaxed">{String(t('trainReflectionDesc'))}</p>
                 </motion.section>
 
@@ -2020,7 +2088,7 @@ function App() {
 
                 {/* Credits */}
                 <section className="mb-[var(--space-xxl)]">
-                  <h3 className="type-caption mb-[var(--space-sm)]">{String(t('trainCreditsLabel'))}</h3>
+                  <Sign className="mb-[var(--space-md)]">{String(t('trainCreditsLabel'))}</Sign>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-[var(--space-md)]">
                     <div>
                       <p className="type-caption mb-[var(--space-xs)]">{String(t('trainCreditsTeam'))}</p>
@@ -2040,7 +2108,7 @@ function App() {
                     </div>
                   </div>
                 </section>
-              </>
+              </div>
             )}
             {workDetailId === 'page-poker' && (
               <>

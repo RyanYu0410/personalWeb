@@ -298,9 +298,9 @@ export const trainProject = {
   subtitle: 'Real-Time Transit Data Visualization for NYC Subway Riders',
   year: '2025',
   role: 'UI System + Data Visualization',
-  team: ['Ryan Yu'],
+  team: ['Ryan Yu', 'Yanchen Guo'],
   summary:
-    'A real-time transit information system that aggregates MTA GTFS-RT feeds across all 22 NYC subway lines into a unified interface. The project delivers live arrival boards, a horizontal route map with crowd and alert overlays, an interactive station finder, and adaptive theming — designed for riders who need fast, trustworthy information at a glance.',
+    'A station board and a rider view for the NYC subway. Platform screens usually show only the next train. This one adds crowd and delay on the same display, and feeds the same live GTFS-RT data into a route map across 22 lines.',
   features: [
     {
       label: 'Live Arrivals',
@@ -320,7 +320,7 @@ export const trainProject = {
     },
   ],
   credits: {
-    team: ['Ryan Yu'],
+    team: ['Ryan Yu', 'Yanchen Guo'],
     role: 'UI System + Data Visualization',
     year: '2025',
     tools: ['React', 'MTA GTFS-RT API', 'Mapbox', 'Node.js'],
