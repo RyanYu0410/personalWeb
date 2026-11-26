@@ -4,6 +4,58 @@ import type { ProjectStudyData } from '../content/projectStudies';
 
 const ease = [0.25, 0.1, 0.25, 1] as const;
 
+function StudyVideo({ video }: { video: NonNullable<ProjectStudyData['video']> }) {
+  const [playing, setPlaying] = useState(false);
+  const id = video.embed.split('/').pop()?.split('?')[0] ?? '';
+  const src = `${video.embed}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&controls=0&fs=0&disablekb=1&playsinline=1`;
+  return (
+    <motion.div
+      className="mb-[var(--space-xxxl)]"
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-10% 0px' }}
+      transition={{ duration: 0.6, ease }}
+    >
+      <div className="flex flex-col items-center gap-[var(--space-sm)]">
+        <h3 className="type-caption m-0 w-full text-left" style={{ maxWidth: 'min(100%, 40rem)' }}>{video.label}</h3>
+        <div
+          className="relative overflow-hidden rounded-xl"
+          style={{ width: 'min(100%, 40rem)', aspectRatio: '16 / 9' }}
+        >
+          {playing ? (
+            <iframe
+              className="pointer-events-none absolute left-1/2 top-1/2 h-full w-full max-w-none"
+              src={src}
+              title={video.title}
+              allow="autoplay; encrypted-media"
+              style={{ border: 0, transform: 'translate(-50%, -50%) scale(1.22)' }}
+            />
+          ) : (
+            <button
+              type="button"
+              className="absolute inset-0 block h-full w-full cursor-pointer"
+              aria-label={`Play ${video.title}`}
+              onClick={() => setPlaying(true)}
+            >
+              <img
+                src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}
+                alt=""
+                className="absolute inset-0 h-full w-full max-w-none object-cover"
+                style={{ transform: 'scale(1.18)' }}
+              />
+            </button>
+          )}
+        </div>
+        <div className="flex items-center justify-between w-full" style={{ maxWidth: 'min(100%, 40rem)' }}>
+          <a className="spine-open" href={video.href} target="_blank" rel="noopener noreferrer">
+            Watch on YouTube
+          </a>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function ProjectStudy({ project }: { project: ProjectStudyData }) {
   const timelineRef = useRef<HTMLDivElement>(null);
   const slideCount = Math.max(project.slides.length + 1, 1);
@@ -105,6 +157,8 @@ export default function ProjectStudy({ project }: { project: ProjectStudyData })
           }
         />
       </motion.div>
+
+      {project.video && <StudyVideo video={project.video} />}
 
       <motion.section
         className="mb-[var(--space-xxxl)]"

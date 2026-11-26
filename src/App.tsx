@@ -371,8 +371,8 @@ function App() {
     target: journeyStickyRef,
     offset: ['start start', 'end end'],
   });
-  // Narrow active range (0.3→0.58) = fast snap in. Long hold after (0.58→1) = slow out feel.
-  const journeyCompressMV = useTransform(journeyScrollY, [0, 0.3, 0.58, 1], [0, 0, 1, 1], { clamp: true });
+  // Collapse through the first part of the pin, then hold the shortened chart while the rest of the scroll passes.
+  const journeyCompressMV = useTransform(journeyScrollY, [0, 0.18, 0.42, 1], [0, 0, 1, 1], { clamp: true });
   const journeyCompressSmooth = useSpring(journeyCompressMV, { stiffness: 260, damping: 38 });
   const [journeyCompress, setJourneyCompress] = useState(0);
   useMotionValueEvent(journeyCompressSmooth, 'change', (v) => setJourneyCompress(v));
@@ -1413,7 +1413,7 @@ function App() {
                 <div className="border-t border-black/8 my-[var(--space-xxl)]" />
 
                 {/* ── Housing Journey exchange animation (sticky-scroll) ── */}
-                <div ref={journeyStickyRef} className="relative h-[320vh] my-[var(--space-xxl)]">
+                <div ref={journeyStickyRef} className="relative h-[420vh] my-[var(--space-xxl)]">
                   <div className="sticky top-0 h-screen flex flex-col justify-center z-10 bg-[var(--color-bg)]">
                     <motion.div
                       className="w-full"

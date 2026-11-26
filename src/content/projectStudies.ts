@@ -29,6 +29,7 @@ export type ProjectStudyData = {
   reflection: string;
   credits: { team: string; role: string; year: string; tools: string };
   links: { label: string; href: string }[];
+  video?: { label: string; title: string; embed: string; href: string };
 };
 
 export const mirrorStudy: ProjectStudyData = {
@@ -167,6 +168,12 @@ export const noteBlockStudy: ProjectStudyData = {
     { label: 'Play', href: 'https://ryanyu0410.github.io/NoteBlock/' },
     { label: 'GitHub', href: 'https://github.com/RyanYu0410/NoteBlock' },
   ],
+  video: {
+    label: 'Performance',
+    title: 'NoteBlock (Performance)',
+    embed: 'https://www.youtube.com/embed/iLDyRdu8PPs',
+    href: 'https://www.youtube.com/watch?v=iLDyRdu8PPs',
+  },
 };
 
 export const pullbackStudy: ProjectStudyData = {
