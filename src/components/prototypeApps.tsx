@@ -28,7 +28,9 @@ export const pullbackApp: DeviceApp = {
   icon: pullIcon,
   wallpaper: 'linear-gradient(165deg, #3E5A45 0%, #9FB083 50%, #F1E6CF 100%)',
   render: () => (
-    <div className="absolute inset-0" style={{ background: '#F3EEE4', paddingTop: 'var(--status-pad, 47px)' }}>
+    /* An embedded page can't read the phone's safe areas, so the frame pads it:
+       the status bar on top, and whatever the home bar needs beyond the app's own 22px nav padding. */
+    <div className="absolute inset-0" style={{ background: '#FFF8EE', paddingTop: 'var(--status-pad, 47px)', paddingBottom: 'var(--home-pad, 0px)' }}>
       <iframe src={PULLBACK_LIVE} title="Pull It, the PullBack study app" className="block h-full w-full border-0" allow="fullscreen" />
     </div>
   ),

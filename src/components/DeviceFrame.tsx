@@ -144,18 +144,56 @@ function Screen({ app, open, onOpen, onClose }: { app: DeviceApp; open: boolean;
  */
 function AppSheet({ app, open, onClose }: { app: DeviceApp; open: boolean; onClose: () => void }) {
   const controls = useDragControls();
+  const sheetRef = useRef<HTMLDivElement>(null);
+  // Full screen: true browser full screen where the Fullscreen API exists (Android, iPad).
+  // iPhone Safari only allows it for video, so there the sheet goes edge to edge instead.
+  const [expanded, setExpanded] = useState(false);
+
+  const enterFull = () => {
+    setExpanded(true);
+    const el = sheetRef.current as (HTMLDivElement & { webkitRequestFullscreen?: () => void }) | null;
+    try {
+      if (el && document.fullscreenEnabled && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else el?.webkitRequestFullscreen?.();
+    } catch {
+      /* edge-to-edge fallback already applied */
+    }
+  };
+  const exitFull = () => {
+    setExpanded(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+  const close = () => {
+    exitFull();
+    onClose();
+  };
+
+  useEffect(() => {
+    // Leaving browser full screen by gesture or Esc also leaves our mode.
+    const onChange = () => !document.fullscreenElement && setExpanded(false);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+  if (!open && expanded) setExpanded(false);
+
+  const font = '-apple-system, "SF Pro Text", Inter, system-ui, sans-serif';
   return (
     <div className="fixed inset-0 z-[200]" style={{ pointerEvents: open ? 'auto' : 'none' }} role="dialog" aria-modal="true" aria-label={app.name} aria-hidden={!open}>
       <motion.div
         className="absolute inset-0 bg-black"
         initial={{ opacity: 0 }}
-        animate={{ opacity: open ? 0.45 : 0 }}
+        animate={{ opacity: open ? (expanded ? 1 : 0.45) : 0 }}
         transition={{ duration: 0.3 }}
-        onClick={onClose}
+        onClick={close}
       />
       <motion.div
-        className="absolute inset-x-0 bottom-0 flex flex-col overflow-hidden rounded-t-[14px] bg-white shadow-[0_-10px_40px_rgba(0,0,0,0.25)]"
-        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}
+        ref={sheetRef}
+        className="absolute inset-x-0 bottom-0 flex flex-col overflow-hidden bg-white shadow-[0_-10px_40px_rgba(0,0,0,0.25)]"
+        style={{
+          top: expanded ? '0px' : 'calc(env(safe-area-inset-top, 0px) + 10px)',
+          borderRadius: expanded ? '0px' : '14px 14px 0 0',
+          transition: 'top 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.32s ease',
+        }}
         initial={{ y: '100%' }}
         animate={{ y: open ? 0 : '100%' }}
         transition={{ type: 'spring', stiffness: 340, damping: 36 }}
@@ -165,27 +203,69 @@ function AppSheet({ app, open, onClose }: { app: DeviceApp; open: boolean; onClo
         dragConstraints={{ top: 0, bottom: 0 }}
         dragElastic={{ top: 0, bottom: 0.7 }}
         onDragEnd={(_, info) => {
-          if (info.offset.y > 120 || info.velocity.y > 600) onClose();
+          if (info.offset.y > 120 || info.velocity.y > 600) {
+            if (expanded) exitFull();
+            else close();
+          }
         }}
       >
+        {/* Sheet header: full screen, grabber, Done */}
         <div
-          className="relative z-10 flex h-[38px] shrink-0 touch-none items-center justify-center"
-          onPointerDown={(e) => controls.start(e)}
-          style={{ background: 'inherit' }}
+          className="relative z-10 flex shrink-0 touch-none items-center justify-center overflow-hidden"
+          onPointerDown={(e) => !expanded && controls.start(e)}
+          style={{ background: 'inherit', height: expanded ? 0 : 38, transition: 'height 0.32s cubic-bezier(0.22, 1, 0.36, 1)' }}
         >
+          <button
+            type="button"
+            onClick={enterFull}
+            onPointerDown={(e) => e.stopPropagation()}
+            aria-label="Full screen"
+            className="absolute left-[10px] top-1/2 flex h-[32px] w-[32px] -translate-y-1/2 items-center justify-center border-0 bg-transparent p-0"
+            style={{ color: '#5D7E82' }}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+          </button>
           <span className="h-[5px] w-[36px] rounded-full bg-black/20" />
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
+            onPointerDown={(e) => e.stopPropagation()}
             className="absolute right-[14px] top-1/2 -translate-y-1/2 border-0 bg-transparent p-1 text-[16px] font-semibold"
-            style={{ color: '#5D7E82', fontFamily: '-apple-system, "SF Pro Text", Inter, system-ui, sans-serif' }}
+            style={{ color: '#5D7E82', fontFamily: font }}
           >
             Done
           </button>
         </div>
+
+        {/* Full screen: a small handle at the top. Tap it, or pull down, to leave. */}
+        {expanded && (
+          <motion.button
+            type="button"
+            aria-label="Exit full screen"
+            onClick={exitFull}
+            onPointerDown={(e) => controls.start(e)}
+            className="absolute left-1/2 z-20 flex h-[26px] w-[72px] -translate-x-1/2 touch-none items-center justify-center border-0 bg-transparent p-0"
+            style={{ top: 'env(safe-area-inset-top, 0px)' }}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <span className="h-[5px] w-[40px] rounded-full bg-black/25 shadow-[0_0_0_1px_rgba(255,255,255,0.5)]" />
+          </motion.button>
+        )}
+
         <div
           className="relative flex-1 overflow-hidden"
-          style={{ '--app-top': '4px', '--app-bottom': 'max(env(safe-area-inset-bottom, 0px), 10px)', '--status-pad': '0px' } as React.CSSProperties}
+          style={
+            {
+              '--app-top': expanded ? 'calc(env(safe-area-inset-top, 0px) + 24px)' : '4px',
+              '--app-bottom': 'max(env(safe-area-inset-bottom, 0px), 10px)',
+              '--status-pad': expanded ? 'calc(env(safe-area-inset-top, 0px) + 22px)' : '0px',
+              '--home-pad': 'max(0px, calc(env(safe-area-inset-bottom, 0px) - 22px))',
+            } as React.CSSProperties
+          }
         >
           {app.render()}
         </div>
@@ -255,7 +335,7 @@ export default function DeviceFrame({ app, cover, openLabel }: { app: DeviceApp;
         <div ref={bodyRef} className="relative overflow-hidden rounded-[44px] bg-black" style={{ aspectRatio: `${SCREEN_W} / ${SCREEN_H}` }}>
           <div
             className="absolute left-0 top-0 origin-top-left"
-            style={{ width: SCREEN_W, height: SCREEN_H, transform: `scale(${scale})`, '--app-top': '54px', '--app-bottom': '26px', '--status-pad': '47px' } as React.CSSProperties}
+            style={{ width: SCREEN_W, height: SCREEN_H, transform: `scale(${scale})`, '--app-top': '54px', '--app-bottom': '26px', '--status-pad': '47px', '--home-pad': '12px' } as React.CSSProperties}
           >
             <Screen app={app} open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} />
             {/* Dynamic Island */}
