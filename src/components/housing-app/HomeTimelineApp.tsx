@@ -95,7 +95,10 @@ const tagColor = { Landing: C.slate, Sublet: C.coral, 'Long-term': C.dark } as c
 /* ── Small parts ───────────────────────────── */
 function Screen({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`absolute inset-0 overflow-y-auto overflow-x-hidden pt-[54px] ${className}`} style={{ background: C.bg, scrollbarWidth: 'none' }}>
+    <div
+      className={`absolute inset-0 overflow-y-auto overflow-x-hidden ${className}`}
+      style={{ background: C.bg, scrollbarWidth: 'none', paddingTop: 'var(--app-top, 54px)', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}
+    >
       {children}
     </div>
   );
@@ -201,8 +204,8 @@ function Welcome({ onStart }: { onStart: () => void }) {
   const item = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
   return (
     <Screen className="flex flex-col px-[22px]">
-      <motion.div className="flex flex-1 flex-col" initial="hidden" animate="show" transition={{ staggerChildren: 0.08, delayChildren: 0.15 }}>
-        <motion.div variants={item} className="mx-auto mt-[48px] flex h-[64px] w-[64px] items-center justify-center rounded-[14px] text-white" style={{ background: '#8FA3A4' }}>
+      <motion.div className="flex min-h-full flex-1 flex-col justify-center pb-[var(--app-bottom,26px)]" initial="hidden" animate="show" transition={{ staggerChildren: 0.08, delayChildren: 0.15 }}>
+        <motion.div variants={item} className="mx-auto flex h-[64px] w-[64px] items-center justify-center rounded-[14px] text-white" style={{ background: '#8FA3A4' }}>
           <Icon name="house" size={36} />
         </motion.div>
         <motion.p variants={item} className="m-0 mt-[18px] text-center text-[22px] tracking-[-0.01em]" style={{ color: C.ink }}>HomeTimeline</motion.p>
@@ -237,7 +240,7 @@ function DateField({ label, value, onChange }: { label: string; value: string; o
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-[48px] w-full rounded-[12px] border bg-white px-[14px] text-[15px] outline-none transition-shadow focus:shadow-[0_0_0_3px_rgba(93,126,130,0.25)]"
+        className="h-[48px] w-full rounded-[12px] border bg-white px-[14px] text-[16px] outline-none transition-shadow focus:shadow-[0_0_0_3px_rgba(93,126,130,0.25)]"
         style={{ borderColor: '#BDBAB2', color: C.ink, fontFamily: font }}
       />
     </label>
@@ -337,10 +340,15 @@ function TaskRow({ task, onToggle }: { task: Task; onToggle: () => void }) {
         </AnimatePresence>
       </motion.span>
       <span className="min-w-0 flex-1">
-        <span className="relative block text-[15px]" style={{ color: task.done ? C.sub : C.ink }}>
+        <motion.span
+          className="block text-[15px]"
+          style={{ textDecorationLine: 'line-through', textDecorationThickness: '1.2px' }}
+          initial={false}
+          animate={{ color: task.done ? C.sub : C.ink, textDecorationColor: task.done ? C.sub : 'rgba(142,141,136,0)' }}
+          transition={{ duration: 0.3 }}
+        >
           {task.title}
-          <motion.span className="absolute left-0 top-1/2 h-[1.2px]" style={{ background: C.sub }} initial={false} animate={{ width: task.done ? '100%' : '0%' }} transition={{ duration: 0.35 }} />
-        </span>
+        </motion.span>
         <AnimatePresence mode="wait" initial={false}>
           {task.done ? (
             <motion.span key="d" className="mt-[6px] block text-[11px]" style={{ color: C.slate }} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
@@ -362,6 +370,7 @@ function Now({ tasks, setTasks, phases, onTimeline }: { tasks: Task[]; setTasks:
   const done = tasks.filter((t) => t.done).length;
   const landing = phases[0];
   const toggle = (id: string) => {
+    navigator.vibrate?.(8); // light haptic where supported
     setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
     const t = tasks.find((x) => x.id === id);
     if (t && !t.done) setCelebrate(done + 1 === tasks.length ? 'All landing tasks done' : 'Landing task completed');
@@ -445,7 +454,7 @@ function Editor({ start, end, setStart, setEnd, phases, setPhases, onBack }: { s
     const n = Math.max(1, Math.min(52, Number(v) || 1));
     setDraft((d) => d.map((p, j) => (j === i ? { ...p, [field]: n } : p)));
   };
-  const input = 'h-[44px] w-full rounded-[10px] border bg-white px-[12px] text-[14px] outline-none focus:shadow-[0_0_0_3px_rgba(93,126,130,0.25)]';
+  const input = 'h-[44px] w-full rounded-[10px] border bg-white px-[12px] text-[16px] outline-none focus:shadow-[0_0_0_3px_rgba(93,126,130,0.25)]';
   return (
     <Screen className="pb-[40px]">
       <div className="sticky top-0 z-10 px-[22px] pb-[14px]" style={{ background: C.bg }}>
@@ -579,8 +588,8 @@ function Community({ posts, setPosts }: { posts: Post[]; setPosts: (fn: (p: Post
         type="button"
         whileTap={press}
         onClick={() => setSheet(true)}
-        className="absolute bottom-[104px] left-[22px] right-[22px] z-10 flex h-[48px] items-center justify-center gap-[8px] rounded-full border-0 text-[13px] text-white shadow-[0_10px_24px_rgba(0,0,0,0.2)]"
-        style={{ background: C.dark }}
+        className="absolute left-[22px] right-[22px] z-10 flex h-[48px] items-center justify-center gap-[8px] rounded-full border-0 text-[13px] text-white shadow-[0_10px_24px_rgba(0,0,0,0.2)]"
+        style={{ background: C.dark, bottom: 'calc(78px + var(--app-bottom, 26px))' }}
       >
         <Icon name="trend" size={16} /> Share your experience
       </motion.button>
@@ -589,7 +598,8 @@ function Community({ posts, setPosts }: { posts: Post[]; setPosts: (fn: (p: Post
           <>
             <motion.div className="absolute inset-0 z-30 bg-black/30" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSheet(false)} />
             <motion.div
-              className="absolute inset-x-0 bottom-0 z-40 rounded-t-[22px] bg-white px-[22px] pb-[40px] pt-[10px]"
+              className="absolute inset-x-0 bottom-0 z-40 rounded-t-[22px] bg-white px-[22px] pt-[10px]"
+              style={{ paddingBottom: 'calc(14px + var(--app-bottom, 26px))' }}
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
@@ -606,7 +616,7 @@ function Community({ posts, setPosts }: { posts: Post[]; setPosts: (fn: (p: Post
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Where did you stay, and what would you tell a new student?"
                 rows={4}
-                className="mt-[14px] w-full resize-none rounded-[12px] border p-[12px] text-[14px] outline-none focus:shadow-[0_0_0_3px_rgba(93,126,130,0.25)]"
+                className="mt-[14px] w-full resize-none rounded-[12px] border p-[12px] text-[16px] outline-none focus:shadow-[0_0_0_3px_rgba(93,126,130,0.25)]"
                 style={{ borderColor: C.line, fontFamily: font, color: C.ink }}
               />
               <div className="mt-[14px]">
@@ -693,7 +703,10 @@ function TabBar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
     { key: 'explore', label: 'Explore', icon: 'compass' },
   ];
   return (
-    <div className="absolute inset-x-0 bottom-0 z-20 grid h-[88px] grid-cols-3 border-t pb-[26px]" style={{ background: 'rgba(250,249,246,0.92)', borderColor: C.line, backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
+    <div
+      className="absolute inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t"
+      style={{ height: 'calc(62px + var(--app-bottom, 26px))', paddingBottom: 'var(--app-bottom, 26px)', background: 'rgba(250,249,246,0.92)', borderColor: C.line, backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}
+    >
       {items.map((it) => {
         const active = tab === it.key;
         if (it.key === 'now') {
@@ -742,6 +755,8 @@ export default function HomeTimelineApp() {
     const id = setTimeout(() => setToast(null), 1600);
     return () => clearTimeout(id);
   }, [toast]);
+
+  const back = route === 'dates' ? () => go('welcome') : route === 'editor' ? () => go('main') : null;
 
   const tabs: Tab[] = ['community', 'now', 'explore'];
   const changeTab = (t: Tab) => {
@@ -794,7 +809,10 @@ export default function HomeTimelineApp() {
     );
 
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ background: C.bg, fontFamily: font, color: C.ink, WebkitFontSmoothing: 'antialiased' }}>
+    <div
+      className="absolute inset-0 overflow-hidden select-none [&_input]:select-text [&_textarea]:select-text"
+      style={{ background: C.bg, fontFamily: font, color: C.ink, WebkitFontSmoothing: 'antialiased', WebkitTapHighlightColor: 'transparent', WebkitTouchCallout: 'none' }}
+    >
       <AnimatePresence initial={false} custom={dir}>
         <motion.div
           key={route === 'main' ? 'main' : route}
@@ -809,7 +827,16 @@ export default function HomeTimelineApp() {
           animate="center"
           exit="exit"
           transition={push}
-          style={{ boxShadow: '-12px 0 30px rgba(0,0,0,0.08)' }}
+          style={{ boxShadow: '-12px 0 30px rgba(0,0,0,0.08)', touchAction: back ? 'pan-y' : undefined }}
+          /* iOS back swipe on pushed screens */
+          drag={back ? 'x' : false}
+          dragDirectionLock
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={{ left: 0, right: 0.9 }}
+          dragSnapToOrigin
+          onDragEnd={(_, info) => {
+            if (back && (info.offset.x > 110 || info.velocity.x > 500)) back();
+          }}
         >
           {view}
         </motion.div>
@@ -817,8 +844,8 @@ export default function HomeTimelineApp() {
       <AnimatePresence>
         {toast && (
           <motion.div
-            className="absolute left-1/2 top-[60px] z-50 flex items-center gap-[8px] rounded-full px-[16px] py-[10px] text-[13px] font-medium text-white shadow-lg"
-            style={{ background: C.dark, x: '-50%' }}
+            className="absolute left-1/2 z-50 flex items-center gap-[8px] rounded-full px-[16px] py-[10px] text-[13px] font-medium text-white shadow-lg"
+            style={{ background: C.dark, x: '-50%', top: 'calc(var(--app-top, 54px) + 8px)' }}
             initial={{ y: -30, opacity: 0, scale: 0.9 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: -20, opacity: 0 }}

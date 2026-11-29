@@ -28,7 +28,7 @@ export const pullbackApp: DeviceApp = {
   icon: pullIcon,
   wallpaper: 'linear-gradient(165deg, #3E5A45 0%, #9FB083 50%, #F1E6CF 100%)',
   render: () => (
-    <div className="absolute inset-0 pt-[47px]" style={{ background: '#F3EEE4' }}>
+    <div className="absolute inset-0" style={{ background: '#F3EEE4', paddingTop: 'var(--status-pad, 47px)' }}>
       <iframe src={PULLBACK_LIVE} title="Pull It, the PullBack study app" className="block h-full w-full border-0" allow="fullscreen" />
     </div>
   ),

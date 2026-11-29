@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion, useDragControls } from 'framer-motion';
 import { useIsPhone } from '../lib/device';
 
 /* The app screen is laid out at a real iPhone size and scaled to fit, so apps inside
@@ -34,20 +34,20 @@ function StatusBar({ dark }: { dark?: boolean }) {
 }
 
 /* Scales the fixed-size screen to whatever width the frame gets. */
-function useFitScale(ref: React.RefObject<HTMLElement | null>, mode: 'width' | 'contain') {
+function useFitScale(ref: React.RefObject<HTMLElement | null>) {
   const [scale, setScale] = useState(1);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const update = () => {
       const r = el.getBoundingClientRect();
-      setScale(mode === 'width' ? r.width / SCREEN_W : Math.min(r.width / SCREEN_W, r.height / SCREEN_H));
+      setScale(r.width / SCREEN_W);
     };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [ref, mode]);
+  }, [ref]);
   return scale;
 }
 
@@ -138,6 +138,63 @@ function Screen({ app, open, onOpen, onClose }: { app: DeviceApp; open: boolean;
 }
 
 /**
+ * Phones: the app opens as an iOS-style full-height sheet at the phone's real size
+ * (no scaling), respecting the notch, the home indicator and Safari's toolbars.
+ * Drag the grabber down or tap Done to close.
+ */
+function AppSheet({ app, open, onClose }: { app: DeviceApp; open: boolean; onClose: () => void }) {
+  const controls = useDragControls();
+  return (
+    <div className="fixed inset-0 z-[200]" style={{ pointerEvents: open ? 'auto' : 'none' }} role="dialog" aria-modal="true" aria-label={app.name} aria-hidden={!open}>
+      <motion.div
+        className="absolute inset-0 bg-black"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: open ? 0.45 : 0 }}
+        transition={{ duration: 0.3 }}
+        onClick={onClose}
+      />
+      <motion.div
+        className="absolute inset-x-0 bottom-0 flex flex-col overflow-hidden rounded-t-[14px] bg-white shadow-[0_-10px_40px_rgba(0,0,0,0.25)]"
+        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}
+        initial={{ y: '100%' }}
+        animate={{ y: open ? 0 : '100%' }}
+        transition={{ type: 'spring', stiffness: 340, damping: 36 }}
+        drag="y"
+        dragListener={false}
+        dragControls={controls}
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: 0, bottom: 0.7 }}
+        onDragEnd={(_, info) => {
+          if (info.offset.y > 120 || info.velocity.y > 600) onClose();
+        }}
+      >
+        <div
+          className="relative z-10 flex h-[38px] shrink-0 touch-none items-center justify-center"
+          onPointerDown={(e) => controls.start(e)}
+          style={{ background: 'inherit' }}
+        >
+          <span className="h-[5px] w-[36px] rounded-full bg-black/20" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute right-[14px] top-1/2 -translate-y-1/2 border-0 bg-transparent p-1 text-[16px] font-semibold"
+            style={{ color: '#5D7E82', fontFamily: '-apple-system, "SF Pro Text", Inter, system-ui, sans-serif' }}
+          >
+            Done
+          </button>
+        </div>
+        <div
+          className="relative flex-1 overflow-hidden"
+          style={{ '--app-top': '4px', '--app-bottom': 'max(env(safe-area-inset-bottom, 0px), 10px)', '--status-pad': '0px' } as React.CSSProperties}
+        >
+          {app.render()}
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+/**
  * A realistic iPhone that runs an app. Desktop: inline, with the home screen and launch
  * animation. Phones: a cover that opens the app full screen, the size of the visitor's phone.
  */
@@ -146,9 +203,10 @@ export default function DeviceFrame({ app, cover, openLabel }: { app: DeviceApp;
   const [open, setOpen] = useState(false);
   const [full, setFull] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const fullRef = useRef<HTMLDivElement>(null);
-  const scale = useFitScale(bodyRef, 'width');
-  const fullScale = useFitScale(fullRef, 'contain');
+  const scale = useFitScale(bodyRef);
+  // Once opened, the sheet stays mounted so the app keeps its state between visits.
+  const [sheetMounted, setSheetMounted] = useState(false);
+  if (full && !sheetMounted) setSheetMounted(true);
 
   useEffect(() => {
     if (!full) return;
@@ -179,40 +237,7 @@ export default function DeviceFrame({ app, cover, openLabel }: { app: DeviceApp;
             {openLabel}
           </span>
         </button>
-        {createPortal(
-          <AnimatePresence>
-            {full && (
-              <motion.div
-                className="fixed inset-0 z-[200] flex flex-col bg-black"
-                initial={{ opacity: 0, y: 40 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 40 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                role="dialog"
-                aria-modal="true"
-                aria-label={app.name}
-              >
-                <div ref={fullRef} className="relative flex-1 overflow-hidden">
-                  <div
-                    className="absolute left-1/2 top-1/2 overflow-hidden"
-                    style={{ width: SCREEN_W, height: SCREEN_H, transform: `translate(-50%, -50%) scale(${fullScale})` }}
-                  >
-                    <div className="relative h-full w-full overflow-hidden bg-white">{app.render()}</div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setFull(false)}
-                  className="absolute right-3 z-10 rounded-full border-0 bg-white/85 px-4 py-2 text-[15px] font-semibold text-black shadow backdrop-blur"
-                  style={{ top: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}
-                >
-                  Done
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body,
-        )}
+        {sheetMounted && createPortal(<AppSheet app={app} open={full} onClose={() => setFull(false)} />, document.body)}
       </>
     );
   }
@@ -228,7 +253,10 @@ export default function DeviceFrame({ app, cover, openLabel }: { app: DeviceApp;
         style={{ boxShadow: '0 0 0 1.5px #3A3A3C inset, 0 0 0 1px #0B0B0C, 0 40px 80px -30px rgba(0,0,0,0.45), 0 18px 36px -18px rgba(0,0,0,0.35)' }}
       >
         <div ref={bodyRef} className="relative overflow-hidden rounded-[44px] bg-black" style={{ aspectRatio: `${SCREEN_W} / ${SCREEN_H}` }}>
-          <div className="absolute left-0 top-0 origin-top-left" style={{ width: SCREEN_W, height: SCREEN_H, transform: `scale(${scale})` }}>
+          <div
+            className="absolute left-0 top-0 origin-top-left"
+            style={{ width: SCREEN_W, height: SCREEN_H, transform: `scale(${scale})`, '--app-top': '54px', '--app-bottom': '26px', '--status-pad': '47px' } as React.CSSProperties}
+          >
             <Screen app={app} open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} />
             {/* Dynamic Island */}
             <div className="pointer-events-none absolute left-1/2 top-[11px] z-50 h-[37px] w-[126px] -translate-x-1/2 rounded-full bg-black" />
