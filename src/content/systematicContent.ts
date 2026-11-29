@@ -50,6 +50,7 @@ export const sectionMeta = [
   { id: 'page-mirror', label: 'Mirror' },
   { id: 'page-noteblock', label: 'NoteBlock' },
   { id: 'page-pullback', label: 'PullBack' },
+  { id: 'page-electronbot', label: 'Electronbot' },
   { id: 'page-04', label: 'Interactive' },
   { id: 'page-04a', label: 'Int Project' },
   { id: 'page-05', label: 'Research' },
@@ -118,6 +119,7 @@ export const workIndex = {
   interactive: [
     { title: 'Unstable Mirror', outcome: 'A browser mirror that turns a live portrait into a botanical AI reflection.', role: 'Interactive / AI', href: '#page-mirror', thumb: './cards/mirror.jpg', featured: true },
     { title: 'NoteBlock', outcome: 'A clock-table instrument where colored fruits play Euclidean rhythms.', role: 'p5.js + Tone.js', href: '#page-noteblock', thumb: './cards/noteblock.jpg', featured: true },
+    { title: 'Electronbot', outcome: 'A shoulder-worn robot that speaks first when two people are ready to talk.', role: 'Social Robotics · Fabrication', href: '#page-electronbot', thumb: './cards/electronbot.jpg', featured: true },
     { title: 'Zero-kit AR Poker', outcome: 'Face-to-face multiplayer AR poker on shared table.', role: 'Unity/AR', href: '#page-poker', thumb: './cards/poker.jpg', featured: true },
   ],
   research: [
