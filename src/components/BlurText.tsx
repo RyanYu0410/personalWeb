@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState, useMemo } from 'react';
+import { useLowPower } from '../lib/device';
 
 type AnimationProps = Record<string, string | number>;
 
@@ -79,6 +80,14 @@ export default function BlurText({
     [direction],
   );
 
+  // Per-word blur is many GPU layers. Light mode gets one plain fade instead.
+  const simple = useLowPower();
+  useEffect(() => {
+    if (!simple || !inView || !onAnimationComplete) return;
+    const id = setTimeout(onAnimationComplete, 500);
+    return () => clearTimeout(id);
+  }, [simple, inView, onAnimationComplete]);
+
   const fromSnapshot = animationFrom ?? defaultFrom;
   const toSnapshots = animationTo ?? defaultTo;
 
@@ -87,6 +96,18 @@ export default function BlurText({
   const times = Array.from({ length: stepCount }, (_, i) =>
     stepCount === 1 ? 0 : i / (stepCount - 1),
   );
+
+  if (simple) {
+    return (
+      <Tag
+        ref={ref as React.RefObject<HTMLParagraphElement>}
+        className={className}
+        style={{ opacity: inView ? 1 : 0, transition: 'opacity 0.5s ease' }}
+      >
+        {text}
+      </Tag>
+    );
+  }
 
   return (
     <Tag

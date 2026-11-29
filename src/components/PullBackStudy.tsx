@@ -1039,7 +1039,7 @@ function Architecture() {
   const leaf = (x: number, y: number, flip = 1) => (
     <path
       key={`${x}-${y}`}
-      d={`M${x} ${y}c${6 * flip}-8 ${16 * flip}-8 ${20 * flip}-4-${6 * flip} 8-${14 * flip} 8-${20 * flip} 4z`}
+      d={`M${x} ${y}c${6 * flip} -8 ${16 * flip} -8 ${20 * flip} -4 ${-6 * flip} 8 ${-14 * flip} 8 ${-20 * flip} 4z`}
       fill="#A7C66A"
       stroke="#4E8A5B"
       strokeWidth="1"
@@ -1313,7 +1313,7 @@ export default function PullBackStudy() {
       </Block>
 
       <Block title="What families already try">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-[var(--space-md)]">
+        <div className="phone-swipe grid grid-cols-1 md:grid-cols-3 gap-[var(--space-md)]">
           {interventions.map((item) => (
             <article key={item.title} className="rounded-3xl p-[var(--space-md)] flex flex-col gap-4" style={{ background: item.wash }}>
               <div className="flex items-center gap-3">
@@ -1347,7 +1347,7 @@ export default function PullBackStudy() {
             </article>
           ))}
         </div>
-        <div className="mt-[var(--space-md)] flex flex-wrap items-center justify-center gap-3 rounded-3xl bg-[#FFF8F1] px-[4%] py-[var(--space-md)]">
+        <div className="mt-[var(--space-md)] hidden md:flex flex-wrap items-center justify-center gap-3 rounded-3xl bg-[#FFF8F1] px-[4%] py-[var(--space-md)]">
           {interventions.map((item) => (
             <span key={item.kind} className="flex items-center gap-2 rounded-full pl-1 pr-3 py-1 text-[0.85rem] font-semibold" style={{ background: `${item.tone}1F`, color: item.tone }}>
               <Badge name={item.icon} bg={item.tone} fg="#FFFFFF" size="w-8 h-8" />
@@ -1368,7 +1368,7 @@ export default function PullBackStudy() {
         <p className="text-[1.05rem] text-[var(--color-text-muted)] max-w-3xl mb-[var(--space-lg)] leading-relaxed">
           Two parents and one middle school student. The aim was to understand motivation, digital distraction, and what a self-directed study session actually feels like.
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-[var(--space-lg)] mb-[var(--space-xl)]">
+        <div className="phone-swipe grid grid-cols-1 md:grid-cols-3 gap-[var(--space-lg)] mb-[var(--space-xl)]">
           {people.map((person, index) => (
             <article key={person.name} className="rounded-2xl px-[var(--space-lg)] py-[var(--space-md)] bg-black/[0.03]">
               <div className="w-16 h-16 rounded-full mb-[var(--space-sm)] flex items-center justify-center" style={{ background: 'linear-gradient(180deg, #FFE59C, #B0DB60)', border: `1px dashed ${index === 1 ? '#CD5000' : '#3D563C'}`, color: index === 1 ? '#CD5000' : '#266B38' }}>
@@ -1389,7 +1389,7 @@ export default function PullBackStudy() {
       </Block>
 
       <Block title="Competitor analysis">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-[var(--space-md)] mb-[var(--space-md)]">
+        <div className="phone-swipe grid grid-cols-1 md:grid-cols-3 gap-[var(--space-md)] mb-[var(--space-md)]">
           {competitors.map((item) => (
             <article key={item.name} className="rounded-3xl p-[var(--space-md)] flex flex-col gap-4" style={{ background: item.wash }}>
               <div className="flex items-center gap-3">

@@ -82,6 +82,8 @@ html::-webkit-scrollbar {
 
 html,
 body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   margin: 0;
   padding: 0;
   background-color: var(--color-bg);
@@ -91,10 +93,20 @@ body {
 
 html {
   scroll-behavior: smooth;
+  /* iOS Safari: keep font sizes when rotating, no grey flash on tap */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* clip (not hidden) so sticky panels keep working */
+body {
+  overflow-x: clip;
 }
 
 #root {
   min-height: 100vh;
+  min-height: 100svh;
 }
 
 .skip-link {
@@ -422,9 +434,9 @@ button:focus-visible {
 
   .section-nav {
     top: auto;
-    bottom: var(--space-sm);
-    right: var(--space-sm);
-    left: var(--space-sm);
+    bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+    right: calc(var(--space-sm) + env(safe-area-inset-right, 0px));
+    left: calc(var(--space-sm) + env(safe-area-inset-left, 0px));
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -439,12 +451,14 @@ button:focus-visible {
     display: none;
   }
 
+  /* iOS tab bar: items share the width evenly */
   .section-nav-links {
     flex: 1;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
-    justify-content: flex-end;
+    justify-content: space-around;
+    flex-wrap: nowrap;
   }
 
   .section-nav-links::-webkit-scrollbar {
@@ -458,19 +472,29 @@ button:focus-visible {
   }
 
   .section-nav-item {
+    flex: 1;
     min-width: max-content;
+    justify-content: center;
+    text-align: center;
     padding: 6px var(--space-sm);
-    font-size: 0.58rem;
+    font-size: 0.62rem;
   }
 
+  /* Sits above the section nav, which moves to the bottom on phones */
   .work-detail-zone {
     height: auto;
-    padding-bottom: var(--space-sm);
+    bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px) + 58px);
+    padding-inline: var(--space-sm);
+    padding-bottom: 0;
+    pointer-events: none;
   }
 
   .work-detail-nav-animated {
     flex-wrap: wrap;
     justify-content: center;
+    max-width: 100%;
+    border-radius: 20px;
+    pointer-events: auto;
   }
 
   .section-shell {
@@ -509,7 +533,66 @@ button:focus-visible {
   }
 
   .site-footer {
-    padding-bottom: 56px;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ── Touch screens ────────────────────────── */
+@media (pointer: coarse) {
+  .section-nav-item,
+  .section-nav-lang {
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .section-nav-lang {
+    min-width: 34px;
+    justify-content: center;
+  }
+
+  /* Bigger hit area without moving the layout */
+  .tap-target {
+    position: relative;
+  }
+
+  .tap-target::after {
+    content: "";
+    position: absolute;
+    inset: -12px -10px;
+  }
+}
+
+/* No hover on phones: show what hover would reveal, drop sticky hover effects */
+@media (hover: none) {
+  .spine-card-link .spine-card-img,
+  .other-work-still img {
+    filter: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .spine-card-link:hover {
+    transform: none;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.05);
+  }
+
+  .spine-card-link:hover::before {
+    opacity: 0;
+  }
+
+  .spine-open:hover {
+    filter: none;
+  }
+
+  .home-spine-link:hover {
+    transform: none;
+  }
+
+  .hover-reveal {
+    opacity: 1;
+    max-height: none;
+    margin-top: var(--space-xs);
   }
 }
 
@@ -1060,5 +1143,164 @@ button:focus-visible {
 
   .rolling-tape-track {
     gap: var(--space-xs);
+  }
+}
+
+/* ── Swipe deck (phone carousels) ─────────── */
+.swipe-deck-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  margin-inline: calc(-1 * var(--grid-margin));
+  padding-inline: var(--grid-margin);
+  scroll-padding-inline: var(--grid-margin);
+}
+
+.swipe-deck-track::-webkit-scrollbar {
+  display: none;
+}
+
+.swipe-deck--dark .swipe-deck-track {
+  margin-inline: 0;
+  padding-inline: var(--space-md);
+  scroll-padding-inline: var(--space-md);
+}
+
+.swipe-deck-slide {
+  flex: none;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.swipe-deck-slide img {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+}
+
+.swipe-deck-dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.25;
+  transition: width 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+  position: relative;
+}
+
+.swipe-deck-dot::after {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
+}
+
+.swipe-deck-dot[data-active] {
+  width: 18px;
+  opacity: 1;
+  background: var(--color-accent-primary);
+}
+
+/* ── Segmented control (iOS-style switch) ─── */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: rgb(0 0 0 / 0.06);
+}
+
+.segmented button {
+  min-width: 6.5rem;
+  min-height: 32px;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--color-text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.04);
+}
+
+/* ── Touch: press feedback instead of hover ─ */
+@media (hover: none) {
+  .spine-card-link,
+  .spine-open,
+  .section-nav-item,
+  .section-nav-lang,
+  .segmented button {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .spine-card-link:active {
+    transform: scale(0.97);
+    transition-duration: 0.12s;
+  }
+
+  .spine-open:active,
+  .section-nav-item:active,
+  .section-nav-lang:active {
+    opacity: 0.6;
+  }
+}
+
+/* ── Light mode (slow device, reduced motion, Data Saver) ──
+   The only place quality drops; working PCs, laptops and phones get the full effects. */
+.low-power .surface-glass,
+.low-power .matte-glass {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgb(250 249 245 / 0.94);
+}
+
+.low-power .home-spine-link::before,
+.low-power .spine-card-role {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.low-power .spine-card-img,
+.low-power .other-work-still img {
+  transition: none;
+  will-change: auto;
+}
+
+/* ── Card grids become a sideways row on phones (next card peeks in) ── */
+@media (max-width: 768px) {
+  .phone-swipe {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--grid-margin));
+    padding-inline: var(--grid-margin);
+    scroll-padding-inline: var(--grid-margin);
+    padding-bottom: 4px;
+  }
+
+  .phone-swipe::-webkit-scrollbar {
+    display: none;
+  }
+
+  .phone-swipe > * {
+    flex: 0 0 84%;
+    min-width: 0;
+    scroll-snap-align: start;
   }
 }

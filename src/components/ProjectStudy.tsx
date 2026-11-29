@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import type { ProjectStudyData } from '../content/projectStudies';
+import { useIsPhone } from '../lib/device';
+import SwipeDeck from './SwipeDeck';
 
 const ease = [0.25, 0.1, 0.25, 1] as const;
 
@@ -57,6 +59,7 @@ function StudyVideo({ video }: { video: NonNullable<ProjectStudyData['video']> }
 }
 
 export default function ProjectStudy({ project }: { project: ProjectStudyData }) {
+  const isPhone = useIsPhone();
   const timelineRef = useRef<HTMLDivElement>(null);
   const slideCount = Math.max(project.slides.length + 1, 1);
   const vhPerSlide = 165;
@@ -255,13 +258,38 @@ export default function ProjectStudy({ project }: { project: ProjectStudyData })
         </blockquote>
       </motion.section>
 
-      {project.slides.length > 0 && <div
+      {isPhone && project.slides.length > 0 && (
+        <section className="mb-[var(--space-xxxl)]">
+          <div className="flex gap-[var(--space-sm)] flex-wrap mb-[var(--space-md)]">
+            {project.intro.tags.map((tag) => (
+              <span
+                key={tag}
+                className="font-mono text-[0.65rem] tracking-widest uppercase px-3 py-1 rounded-full border"
+                style={{ borderColor: 'rgba(0,0,0,0.18)', color: 'var(--color-text-muted)' }}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+          <p className="text-[1.05rem] leading-relaxed m-0 text-[var(--color-text-muted)]">{project.intro.text}</p>
+          <SwipeDeck
+            label={`${project.heroName} slides`}
+            items={project.slides.map((slide, i) => ({
+              key: `${i}-${slide.src}`,
+              content: <img src={slide.src} alt={slide.alt} loading="lazy" decoding="async" className="shadow-lg bg-black/[0.04]" />,
+              caption: slide.alt,
+            }))}
+          />
+        </section>
+      )}
+
+      {!isPhone && project.slides.length > 0 && <div
         ref={timelineRef}
         className="relative my-[var(--space-xxxl)] w-screen"
         style={{ marginLeft: 'calc(50% - 50vw)', height: `${slideCount * vhPerSlide}vh` }}
       >
-        <div className="sticky top-0 h-screen overflow-hidden bg-[var(--color-bg)] z-10">
-          <div className="relative h-screen w-full">
+        <div className="sticky top-0 h-svh overflow-hidden bg-[var(--color-bg)] z-10">
+          <div className="relative h-svh w-full">
             <AnimatePresence mode="wait">
               <motion.div
                 key={step}
@@ -272,7 +300,7 @@ export default function ProjectStudy({ project }: { project: ProjectStudyData })
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               >
                 {step === 0 ? (
-                  <div className="h-screen w-full flex items-center justify-center px-[var(--space-xl)]">
+                  <div className="h-svh w-full flex items-center justify-center px-[var(--space-xl)]">
                     <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-[var(--space-xxl)] items-center">
                       <motion.div style={{ y: heroImgY, x: heroImgX, opacity: heroImgOp }} className="flex justify-center">
                         <img
@@ -314,7 +342,7 @@ export default function ProjectStudy({ project }: { project: ProjectStudyData })
                     </div>
                   </div>
                 ) : (
-                  <div className="h-screen w-full flex flex-col justify-center items-center px-[var(--space-xl)] py-[var(--space-xxxl)] overflow-hidden">
+                  <div className="h-svh w-full flex flex-col justify-center items-center px-[var(--space-xl)] py-[var(--space-xxxl)] overflow-hidden">
                     <div className="w-full" style={{ maxWidth: boardSlides ? 'min(94vw, 1680px)' : '64rem' }}>
                       <img
                         src={project.slides[step - 1].src}

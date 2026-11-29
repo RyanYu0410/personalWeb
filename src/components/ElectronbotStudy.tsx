@@ -1,6 +1,9 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
 
+import { useIsPhone } from '../lib/device';
+import SwipeDeck from './SwipeDeck';
+
 const ease = [0.25, 0.1, 0.25, 1] as const;
 // Project accent, taken from the deck. Used where other pages use their own accent.
 const RED = '#E0472A';
@@ -281,6 +284,12 @@ function ScoreTrace() {
 
 /* ---------- pinned frame sequence (same mechanic as ProjectStudy's slide timeline) ---------- */
 
+const assembly = [
+  { src: 'assembly-01', step: 'Sort parts', alt: 'Printed parts laid out and sorted' },
+  { src: 'assembly-02', step: 'Fit servos and board', alt: 'Servos and board fitted into the parts' },
+  { src: 'assembly-03', step: 'Wire, close shell', alt: 'Wiring on the workbench before closing the shell' },
+];
+
 const frames = [
   { src: 'expr-01', group: 'Expression', t: '2.2 s', label: 'front pose', tall: true },
   { src: 'expr-02', group: 'Expression', t: '11.1 s', label: 'light change', tall: true },
@@ -292,6 +301,7 @@ const frames = [
 ];
 
 function FrameSequence() {
+  const isPhone = useIsPhone();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const [step, setStep] = useState(0);
@@ -300,9 +310,36 @@ function FrameSequence() {
     setStep(Math.min(frames.length - 1, Math.floor(v * frames.length)));
     setProgress(v * 100);
   });
+  if (isPhone) {
+    return (
+      <SwipeDeck
+        dark
+        label="Expression frames"
+        slideClass="w-[78%]"
+        items={frames.map((fr) => ({
+          key: fr.src,
+          content: (
+            <img
+              src={img(fr.src)}
+              alt={`${fr.group}: robot on the shoulder at ${fr.t}, ${fr.label}`}
+              loading="lazy"
+              decoding="async"
+              className="object-cover"
+              style={{ aspectRatio: fr.tall ? '3 / 4' : '4 / 3' }}
+            />
+          ),
+          caption: (
+            <span className="font-mono text-[0.72rem] tracking-[0.08em] uppercase">
+              <span style={{ color: RED }}>{fr.group}</span> · {fr.t} · {fr.label}
+            </span>
+          ),
+        }))}
+      />
+    );
+  }
   return (
     <div ref={ref} className="relative mt-[var(--space-xl)] mb-[var(--space-xxxl)]" style={{ height: `${frames.length * 90}vh` }}>
-      <div className="sticky top-[4.5rem] h-[calc(100vh-6rem)] rounded-3xl overflow-hidden bg-[#0C0C0C] text-white">
+      <div className="sticky top-4 h-[calc(100svh-5rem)] md:top-[4.5rem] md:h-[calc(100svh-6rem)] rounded-3xl overflow-hidden bg-[#0C0C0C] text-white">
         <div className="h-full w-full flex flex-col items-center justify-center px-[var(--space-lg)] pt-[var(--space-lg)] pb-[5.5rem]">
           <div className="relative w-full h-full">
             {frames.map((fr, i) => (
@@ -319,7 +356,7 @@ function FrameSequence() {
                   alt={`${fr.group}: robot on the shoulder at ${fr.t}, ${fr.label}`}
                   loading="lazy"
                   className="rounded-2xl object-contain min-h-0 shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
-                  style={{ maxHeight: 'calc(100vh - 17rem)', maxWidth: fr.tall ? 'min(80vw, 400px)' : '92%' }}
+                  style={{ maxHeight: 'calc(100svh - 17rem)', maxWidth: fr.tall ? 'min(80vw, 400px)' : '92%' }}
                 />
                 <figcaption className="mt-[var(--space-md)] flex gap-[var(--space-md)] type-caption">
                   <span style={{ color: RED }}>{fr.group}</span>
@@ -348,6 +385,7 @@ function FrameSequence() {
 /* ---------- page ---------- */
 
 export default function ElectronbotStudy() {
+  const isPhone = useIsPhone();
   return (
     <>
       {/* hero — same layout as Housing / Mirror / NoteBlock */}
@@ -699,10 +737,26 @@ export default function ElectronbotStudy() {
         <Label>Fabrication</Label>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-[var(--space-md)] mb-[var(--space-md)]">
           <Photo src={img('fab-shell')} alt="Slicer plate: shell parts" caption="Shell · 4 h 44 min · 108 g · 11 parts" ratio="aspect-[10/7]" />
-          <Photo src={img('fab-shell-2')} alt="Slicer plate: shell parts with supports" ratio="aspect-[10/7]" />
+          <Photo src={img('fab-shell-2')} alt="Slicer plate: shell parts with supports" ratio="aspect-[10/7]" className="hidden md:block" />
           <Photo src={img('fab-rest')} alt="Slicer plate: rest and adapter" caption="Rest + adapter · 1 h 53 min · 79 g · PETG" ratio="aspect-[10/7]" />
-          <Photo src={img('fab-rest-2')} alt="Slicer plate: rest and adapter, another view" ratio="aspect-[10/7]" />
+          <Photo src={img('fab-rest-2')} alt="Slicer plate: rest and adapter, another view" ratio="aspect-[10/7]" className="hidden md:block" />
         </div>
+        {isPhone ? (
+          <SwipeDeck
+            label="Assembly steps"
+            items={assembly.map((a, i) => ({
+              key: a.src,
+              content: <img src={img(a.src)} alt={a.alt} loading="lazy" decoding="async" className="aspect-[4/3] object-cover" />,
+              caption: (
+                <span>
+                  <span className="font-mono text-[0.75rem] mr-2" style={{ color: RED }}>0{i + 1}</span>
+                  <span className="text-[var(--color-text)] font-medium">{a.step}</span>
+                </span>
+              ),
+            }))}
+          />
+        ) : (
+        <>
         <div className="flex flex-col sm:flex-row border-t border-black/10 mb-[var(--space-md)]">
           {['Sort parts', 'Fit servos and board', 'Wire, close shell'].map((s, i) => (
             <div key={s} className={`flex-1 pl-[14px] py-[var(--space-md)] pr-[var(--space-lg)] ${i < 2 ? 'sm:border-r border-black/10' : ''}`}>
@@ -716,6 +770,8 @@ export default function ElectronbotStudy() {
           <Photo src={img('assembly-02')} alt="Servos and board fitted into the parts" />
           <Photo src={img('assembly-03')} alt="Wiring on the workbench before closing the shell" />
         </div>
+        </>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-[var(--space-lg)] items-end">
           <div className="md:pb-[var(--space-xl)]">

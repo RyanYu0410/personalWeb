@@ -7,7 +7,9 @@ import {
   useSpring,
   useTransform,
   useMotionValueEvent,
+  animate,
 } from 'framer-motion';
+import SwipeDeck from './components/SwipeDeck';
 import {
   about,
   home,
@@ -255,6 +257,14 @@ function App() {
   const [bottomNavOpen, setBottomNavOpen] = useState(false);
   const [bottomNavScrollTriggered, setBottomNavScrollTriggered] = useState(false);
   const bottomNavTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Phones: the bottom nav already fills the width, so it doesn't grow when it opens.
+  const [isNarrow, setIsNarrow] = useState(() => window.matchMedia('(max-width: 768px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 768px)');
+    const update = () => setIsNarrow(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   const sectionIds: SectionId[] = useMemo(() => sectionMeta.map((item) => item.id), []);
 
@@ -377,7 +387,12 @@ function App() {
   const journeyCompressMV = useTransform(journeyScrollY, [0, 0.18, 0.42, 1], [0, 0, 1, 1], { clamp: true });
   const journeyCompressSmooth = useSpring(journeyCompressMV, { stiffness: 260, damping: 38 });
   const [journeyCompress, setJourneyCompress] = useState(0);
-  useMotionValueEvent(journeyCompressSmooth, 'change', (v) => setJourneyCompress(v));
+  useMotionValueEvent(journeyCompressSmooth, 'change', (v) => {
+    if (!isNarrow) setJourneyCompress(v);
+  });
+  // Phones: no pinned scroll. A Typical / New switch plays the same collapse.
+  const showJourney = (to: number) =>
+    animate(journeyCompress, to, { duration: 0.9, ease: [0.22, 1, 0.36, 1], onUpdate: setJourneyCompress });
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -425,7 +440,7 @@ function App() {
   const showHomeColorBends = !isAboutView && !isResumeView && !workDetailId;
 
   return (
-    <div className="min-h-screen selection:bg-black selection:text-white pb-16 md:pb-[var(--space-xxxl)]">
+    <div className="min-h-svh selection:bg-black selection:text-white pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-[var(--space-xxxl)]">
       {showHomeColorBends && (
         <ColorBends
           rotation={45}
@@ -448,7 +463,7 @@ function App() {
       <PrecisionCursor />
 
       <motion.div
-        className="fixed right-2 md:right-4 top-0 h-full w-[2px] bg-black/10 origin-top z-[60]"
+        className="hidden md:block fixed right-4 top-0 h-full w-[2px] bg-black/10 origin-top z-[60]"
         style={{ scaleY: smoothProgress }}
       />
 
@@ -502,11 +517,11 @@ function App() {
                 animate={{
                   y: 0,
                   opacity: 1,
-                  scale: bottomNavScrollTriggered ? 1.06 : 1,
-                  paddingTop: bottomNavScrollTriggered ? '10px' : undefined,
-                  paddingBottom: bottomNavScrollTriggered ? '10px' : undefined,
-                  paddingLeft: bottomNavScrollTriggered ? '18px' : undefined,
-                  paddingRight: bottomNavScrollTriggered ? '18px' : undefined,
+                  scale: bottomNavScrollTriggered && !isNarrow ? 1.06 : 1,
+                  paddingTop: bottomNavScrollTriggered && !isNarrow ? '10px' : undefined,
+                  paddingBottom: bottomNavScrollTriggered && !isNarrow ? '10px' : undefined,
+                  paddingLeft: bottomNavScrollTriggered && !isNarrow ? '18px' : undefined,
+                  paddingRight: bottomNavScrollTriggered && !isNarrow ? '18px' : undefined,
                 }}
                 exit={{ y: 12, opacity: 0, scale: 0.97 }}
                 transition={{
@@ -592,7 +607,7 @@ function App() {
                 </motion.p>
                 <button
                   type="button"
-                  className="type-caption mt-[var(--space-lg)] mb-[var(--space-sm)] cursor-pointer bg-transparent border-0 p-0 text-left"
+                  className="type-caption tap-target mt-[var(--space-lg)] mb-[var(--space-sm)] cursor-pointer bg-transparent border-0 p-0 text-left"
                   onClick={() => setFocusOpen((v) => !v)}
                 >
                   {t('focus')}{focusOpen ? ' −' : ' +'}
@@ -611,7 +626,7 @@ function App() {
                 </motion.ul>
                 <button
                   type="button"
-                  className="type-caption mb-[var(--space-sm)] cursor-pointer bg-transparent border-0 p-0 text-left"
+                  className="type-caption tap-target mb-[var(--space-sm)] cursor-pointer bg-transparent border-0 p-0 text-left"
                   onClick={() => setToolsOpen((v) => !v)}
                 >
                   {t('tools')}{toolsOpen ? ' −' : ' +'}
@@ -754,7 +769,7 @@ function App() {
           </PageAppear>
         ) : isResumeView ? (
           <PageAppear id="page-08" label="Resume Page">
-            <a href="#page-00" className="type-caption mb-[var(--space-md)] inline-block">{t('back')}</a>
+            <a href="#page-00" className="type-caption tap-target mb-[var(--space-md)] inline-block">{t('back')}</a>
             <header className="mb-[var(--space-xl)]">
               <BlurText
                 as="h2"
@@ -819,7 +834,7 @@ function App() {
           </PageAppear>
         ) : workDetailId ? (
           <section id={workDetailId} aria-label="Work detail" className="system-shell section-shell py-[var(--space-xxxl)]">
-            <a href="#page-00" className="type-caption mb-[var(--space-md)] inline-block">{t('back')}</a>
+            <a href="#page-00" className="type-caption tap-target mb-[var(--space-md)] inline-block">{t('back')}</a>
             {workDetailId === 'page-03' && (
               <>
                 <SectionIntro title={String(t('uiSystemsDetailTitle'))} purpose={String(t('uiSystemsDetailPurpose'))} />
@@ -1143,7 +1158,7 @@ function App() {
                   </motion.div>
 
                   {/* Takeaway cage frames — interactive */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--space-md)] mb-[var(--space-xxl)]">
+                  <div className="phone-swipe grid grid-cols-1 sm:grid-cols-3 gap-[var(--space-md)] mb-[var(--space-xxl)]">
                     {([
                       { label: t('housingTakeawayItems')[0] as string, detail: 'Avg. NYC rent exceeds $2,800/mo. Students often share with strangers just to afford it.' },
                       { label: t('housingTakeawayItems')[1] as string, detail: 'Multiple platforms, repeated document uploads, no status tracking across portals.' },
@@ -1179,7 +1194,7 @@ function App() {
                         </p>
                         {/* detail — reveals on hover via max-height */}
                         <p
-                          className="text-[0.88rem] text-[var(--color-text-muted)] leading-snug relative z-10 overflow-hidden opacity-0 group-hover:opacity-100 max-h-0 group-hover:max-h-24 mt-0 group-hover:mt-[var(--space-xs)]"
+                          className="text-[0.88rem] text-[var(--color-text-muted)] hover-reveal leading-snug relative z-10 overflow-hidden opacity-0 group-hover:opacity-100 max-h-0 group-hover:max-h-24 mt-0 group-hover:mt-[var(--space-xs)]"
                           style={{ transition: 'max-height 0.35s ease, opacity 0.25s ease, margin 0.3s ease' }}
                         >
                           {detail}
@@ -1415,8 +1430,8 @@ function App() {
                 <div className="border-t border-black/8 my-[var(--space-xxl)]" />
 
                 {/* ── Housing Journey exchange animation (sticky-scroll) ── */}
-                <div ref={journeyStickyRef} className="relative h-[420vh] my-[var(--space-xxl)]">
-                  <div className="sticky top-0 h-screen flex flex-col justify-center z-10 bg-[var(--color-bg)]">
+                <div ref={journeyStickyRef} className={`relative my-[var(--space-xxl)] ${isNarrow ? '' : 'h-[420vh]'}`}>
+                  <div className={`flex flex-col justify-center z-10 bg-[var(--color-bg)] ${isNarrow ? '' : 'sticky top-0 h-svh'}`}>
                     <motion.div
                       className="w-full"
                       initial={{ opacity: 0, y: 30 }}
@@ -1593,6 +1608,15 @@ function App() {
                           );
                         })()}
                       </div>
+                      {isNarrow && (
+                        <div className="segmented mt-[var(--space-lg)]" role="group" aria-label="Journey version">
+                          {(['Typical', 'New'] as const).map((label, i) => (
+                            <button key={label} type="button" aria-pressed={Math.round(journeyCompress) === i} onClick={() => showJourney(i)}>
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </motion.div>
                   </div>
                 </div>
@@ -1612,7 +1636,17 @@ function App() {
                   </blockquote>
                 </motion.section>
 
-                <div
+                {isNarrow && (
+                  <SwipeDeck
+                    label="Housing process pages"
+                    items={housingTimelineSlides.map((img, idx) => ({
+                      key: img,
+                      content: <img src={publicUrl(img)} alt={`Housing slide ${idx + 1}`} loading="lazy" decoding="async" className="shadow-lg bg-black/[0.04]" />,
+                    }))}
+                  />
+                )}
+
+                {!isNarrow && <div
                   ref={housingTimelineRef}
                   className="relative my-[var(--space-xxxl)] w-screen"
                   style={{
@@ -1620,7 +1654,7 @@ function App() {
                     height: `${housingTimelineCount * 100}vh`,
                   }}
                 >
-                  <div className="sticky top-0 h-screen flex items-center overflow-hidden bg-[var(--color-bg)] z-10">
+                  <div className="sticky top-0 h-svh flex items-center overflow-hidden bg-[var(--color-bg)] z-10">
                     <motion.div style={{ x: housingTimelineX, width: `${housingTimelineCount * 100}vw` }} className="flex h-full">
 
                       {/* ── Slide 0: project hero ── */}
@@ -1693,7 +1727,7 @@ function App() {
                       ))}
                     </motion.div>
                   </div>
-                </div>
+                </div>}
 
                 {/* Reflection */}
                 <motion.section
@@ -1910,6 +1944,7 @@ function App() {
                   </motion.div>
 
                   <motion.div
+                    className="hidden md:block"
                     initial={{ opacity: 0, y: 40 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-10% 0px' }}
@@ -2183,7 +2218,7 @@ function App() {
                           {label}
                         </p>
                         <p
-                          className="text-[0.88rem] text-[var(--color-text-muted)] leading-snug relative z-10 overflow-hidden opacity-0 group-hover:opacity-100 max-h-0 group-hover:max-h-28 mt-0 group-hover:mt-[var(--space-xs)]"
+                          className="text-[0.88rem] text-[var(--color-text-muted)] hover-reveal leading-snug relative z-10 overflow-hidden opacity-0 group-hover:opacity-100 max-h-0 group-hover:max-h-28 mt-0 group-hover:mt-[var(--space-xs)]"
                           style={{ transition: 'max-height 0.35s ease, opacity 0.25s ease, margin 0.3s ease' }}
                         >
                           {detail}

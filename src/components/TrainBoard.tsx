@@ -4,6 +4,8 @@ import { Bullet, Sign } from './MtaSign';
 import { MTA_FONT, lineFor, lines } from './mtaLines';
 import { useT } from '../i18n/useT';
 import type { TranslationKey } from '../i18n/translations';
+import { useIsPhone } from '../lib/device';
+import SwipeDeck from './SwipeDeck';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -116,14 +118,14 @@ function OldBoard() {
 export function BoardCompare() {
   const t = useT();
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-[var(--space-lg)]">
+    <div className="grid grid-cols-2 gap-[10px] sm:gap-[var(--space-lg)]">
       {[
         { key: 'trainCompareToday', sub: 'trainCompareTodaySub', board: <OldBoard />, accent: false },
         { key: 'trainCompareSmart', sub: 'trainCompareSmartSub', board: <Board level={1} compact />, accent: true },
       ].map(({ key, sub, board, accent }, i) => (
         <motion.div
           key={key}
-          className="rounded-2xl border px-[var(--space-lg)] pt-[var(--space-xl)] pb-[var(--space-lg)]"
+          className="min-w-0 rounded-2xl border px-[10px] pt-[12px] pb-[12px] sm:px-[var(--space-lg)] sm:pt-[var(--space-xl)] sm:pb-[var(--space-lg)]"
           style={{
             borderColor: accent ? 'color-mix(in srgb, var(--color-accent-primary) 35%, transparent)' : 'rgb(0 0 0 / 0.1)',
             background: accent ? 'color-mix(in srgb, var(--color-accent-primary) 6%, transparent)' : 'rgb(0 0 0 / 0.03)',
@@ -134,10 +136,10 @@ export function BoardCompare() {
           transition={{ duration: 0.5, delay: i * 0.12, ease }}
         >
           {board}
-          <p className={`type-caption text-[0.9rem] mt-[var(--space-lg)] mb-[var(--space-xs)] ${accent ? 'text-[var(--color-accent-primary)]' : ''}`}>
+          <p className={`type-caption text-[0.75rem] sm:text-[0.9rem] mt-[var(--space-md)] sm:mt-[var(--space-lg)] mb-[var(--space-xs)] ${accent ? 'text-[var(--color-accent-primary)]' : ''}`}>
             {String(t(key as TranslationKey))}
           </p>
-          <p className="text-[1.05rem] leading-relaxed">{String(t(sub as TranslationKey))}</p>
+          <p className="text-[0.88rem] sm:text-[1.05rem] leading-snug sm:leading-relaxed m-0">{String(t(sub as TranslationKey))}</p>
         </motion.div>
       ))}
     </div>
@@ -520,6 +522,7 @@ function RideVisual({ slide }: { slide: RideSlide }) {
 
 export function RideTimeline() {
   const t = useT();
+  const isPhone = useIsPhone();
   const ref = useRef<HTMLDivElement>(null);
   const count = rideSlides.length + 1;
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
@@ -543,10 +546,39 @@ export function RideTimeline() {
   const progress = ((step + local) / (count - 1)) * 100;
   const slide = step > 0 ? rideSlides[step - 1] : null;
 
+  if (isPhone) {
+    return (
+      <div style={{ fontFamily: MTA_FONT }}>
+        <p className="m-0 mt-[var(--space-xl)] text-[1.05rem] leading-relaxed text-[var(--color-text-muted)]">{String(t('trainCrowdHead'))}</p>
+        <SwipeDeck
+          label="Ride walkthrough"
+          slideClass="w-[84%]"
+          items={rideSlides.map((s, i) => ({
+            key: String(s.head),
+            content: (
+              <div className="flex flex-col">
+                <div className={s.kind === 'phone' ? 'mx-auto h-[min(52svh,440px)]' : 'flex justify-center'} style={s.kind === 'phone' ? { aspectRatio: '390 / 844' } : undefined}>
+                  <RideVisual slide={s} />
+                </div>
+                <div className="mt-[var(--space-md)] flex items-start gap-[var(--space-sm)]">
+                  <Bullet label={i + 1} color={lineFor(i)} size={26} />
+                  <div className="min-w-0">
+                    <p className="m-0 font-bold leading-tight text-[1.1rem]">{String(t(s.head))}</p>
+                    <p className="m-0 mt-1 text-[0.95rem] leading-snug text-[var(--color-text-muted)]">{String(t(s.sub))}</p>
+                  </div>
+                </div>
+              </div>
+            ),
+          }))}
+        />
+      </div>
+    );
+  }
+
   return (
     <div ref={ref} className="relative my-[var(--space-xxxl)] w-screen" style={{ marginLeft: 'calc(50% - 50vw)', height: `${count * 165}vh` }}>
-      <div className="sticky top-0 z-10 h-screen overflow-hidden bg-[var(--color-bg)]" style={{ fontFamily: MTA_FONT }}>
-        <div className="relative h-screen w-full">
+      <div className="sticky top-0 z-10 h-svh overflow-hidden bg-[var(--color-bg)]" style={{ fontFamily: MTA_FONT }}>
+        <div className="relative h-svh w-full">
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -557,7 +589,7 @@ export function RideTimeline() {
               transition={{ duration: 0.45, ease }}
             >
               {!slide ? (
-                <div className="flex h-screen w-full items-center justify-center px-[var(--space-xl)]">
+                <div className="flex h-svh w-full items-center justify-center px-[var(--space-xl)]">
                   <div className="grid w-full max-w-6xl grid-cols-1 items-center gap-[var(--space-xxl)] md:grid-cols-2">
                     <motion.div style={{ y: imgY, x: imgX, opacity: imgOp }} className="flex justify-center">
                       <img src="./mta/single-screen.jpg" alt="A single portrait arrival board on a subway platform" className="rounded-xl" style={{ maxHeight: '60vh', width: 'auto', maxWidth: '100%', filter: 'drop-shadow(0 32px 64px rgba(0,0,0,0.18))' }} />
@@ -586,7 +618,7 @@ export function RideTimeline() {
                   </div>
                 </div>
               ) : (
-                <div className="flex h-screen w-full items-center justify-center px-[var(--space-xl)] pb-[10rem] pt-[var(--space-xxl)]">
+                <div className="flex h-svh w-full items-center justify-center px-[var(--space-xl)] pb-[10rem] pt-[var(--space-xxl)]">
                   <div className={`grid w-full items-center gap-[var(--space-xl)] ${slide.kind === 'wide' ? 'max-w-6xl grid-cols-1' : 'max-w-5xl grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] md:gap-[var(--space-xxl)]'}`}>
                     <div className={slide.kind === 'phone' ? 'mx-auto h-[min(46vh,420px)] md:h-[min(64vh,640px)]' : 'flex justify-center'} style={slide.kind === 'phone' ? { aspectRatio: '390 / 844' } : undefined}>
                       <RideVisual slide={slide} />

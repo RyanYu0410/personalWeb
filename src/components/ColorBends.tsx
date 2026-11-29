@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import './ColorBends.css';
+import { useLowPower } from '../lib/device';
 
 const MAX_COLORS = 8;
 
@@ -130,6 +131,13 @@ export default function ColorBends({
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const rafRef = useRef<number | null>(null);
+  const lowPower = useLowPower();
+  // Light mode only: lower resolution and ~30 fps. Everyone else gets full quality.
+  const lowRef = useRef(lowPower);
+  useEffect(() => {
+    lowRef.current = lowPower;
+    rendererRef.current?.setPixelRatio(lowPower ? 0.75 : Math.min(window.devicePixelRatio || 1, 2));
+  }, [lowPower]);
   const materialRef = useRef<THREE.ShaderMaterial | null>(null);
   const resizeObserverRef = useRef<ResizeObserver | null>(null);
   const rotationRef = useRef(rotation);
@@ -181,7 +189,7 @@ export default function ColorBends({
     });
     rendererRef.current = renderer;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(lowRef.current ? 0.75 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, transparent ? 0 : 1);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -202,7 +210,14 @@ export default function ColorBends({
     ro.observe(container);
     resizeObserverRef.current = ro;
 
-    const loop = () => {
+    // Light mode: ~30 fps. Hidden tab: skip drawing.
+    let last = 0;
+    const loop = (now: number = performance.now()) => {
+      if (document.hidden || (lowRef.current && now - last < 1000 / 30)) {
+        rafRef.current = requestAnimationFrame(loop);
+        return;
+      }
+      last = now;
       const dt = clock.getDelta();
       const elapsed = clock.elapsedTime;
       material.uniforms.uTime.value = elapsed;
