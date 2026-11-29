@@ -10,6 +10,7 @@ import {
   animate,
 } from 'framer-motion';
 import SwipeDeck from './components/SwipeDeck';
+import FigmaPrototype from './components/FigmaPrototype';
 import {
   about,
   home,
@@ -36,6 +37,9 @@ import BlurText from './components/BlurText';
 import { useT } from './i18n/useT';
 import { useLang } from './i18n/context';
 import type { TranslationKey } from './i18n/translations';
+
+const HOUSING_PROTOTYPE =
+  'https://www.figma.com/proto/tT7ysdhmstk0xfFosfKxIR/Student-Housing_TimelineV2?node-id=1-3&starting-point-node-id=1%3A3';
 
 /** Public folder URL (respects `vite.config.ts` `base`, e.g. GitHub Pages). */
 function publicUrl(file: string) {
@@ -1728,6 +1732,30 @@ function App() {
                     </motion.div>
                   </div>
                 </div>}
+
+                {/* ── Try the prototype (Figma, loads on tap) ── */}
+                <motion.section
+                  className="mb-[var(--space-xxxl)]"
+                  initial={{ opacity: 0, y: 40 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-10% 0px' }}
+                  transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] gap-[var(--space-xl)] md:gap-[var(--space-xxl)] items-center">
+                    <div>
+                      <h3 className="type-caption text-[1.1rem] tracking-wider mb-[var(--space-md)]">{String(t('housingProtoLabel'))}</h3>
+                      <p className="text-[1.2rem] leading-relaxed max-w-md m-0">{String(t('housingProtoText'))}</p>
+                    </div>
+                    <FigmaPrototype
+                      protoUrl={HOUSING_PROTOTYPE}
+                      title="Student Housing Timeline prototype"
+                      cover={publicUrl('housing-hero-mockup.png')}
+                      coverAlt="Home Timeline app, Week 1 screen"
+                      startLabel={String(t('housingProtoStart'))}
+                      openLabel={String(t('housingProtoOpen'))}
+                    />
+                  </div>
+                </motion.section>
 
                 {/* Reflection */}
                 <motion.section
