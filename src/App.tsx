@@ -10,7 +10,8 @@ import {
   animate,
 } from 'framer-motion';
 import SwipeDeck from './components/SwipeDeck';
-import FigmaPrototype from './components/FigmaPrototype';
+import DeviceFrame from './components/DeviceFrame';
+import { HOUSING_FIGMA, housingApp } from './components/prototypeApps';
 import {
   about,
   home,
@@ -37,9 +38,6 @@ import BlurText from './components/BlurText';
 import { useT } from './i18n/useT';
 import { useLang } from './i18n/context';
 import type { TranslationKey } from './i18n/translations';
-
-const HOUSING_PROTOTYPE =
-  'https://www.figma.com/proto/tT7ysdhmstk0xfFosfKxIR/Student-Housing_TimelineV2?node-id=1-3&starting-point-node-id=1%3A3';
 
 /** Public folder URL (respects `vite.config.ts` `base`, e.g. GitHub Pages). */
 function publicUrl(file: string) {
@@ -1745,14 +1743,14 @@ function App() {
                     <div>
                       <h3 className="type-caption text-[1.1rem] tracking-wider mb-[var(--space-md)]">{String(t('housingProtoLabel'))}</h3>
                       <p className="text-[1.2rem] leading-relaxed max-w-md m-0">{String(t('housingProtoText'))}</p>
+                      <a className="spine-open mt-[var(--space-lg)]" href={HOUSING_FIGMA} target="_blank" rel="noopener noreferrer">
+                        {String(t('housingProtoOpen'))} ↗
+                      </a>
                     </div>
-                    <FigmaPrototype
-                      protoUrl={HOUSING_PROTOTYPE}
-                      title="Student Housing Timeline prototype"
-                      cover={publicUrl('housing-hero-mockup.png')}
-                      coverAlt="Home Timeline app, Week 1 screen"
-                      startLabel={String(t('housingProtoStart'))}
-                      openLabel={String(t('housingProtoOpen'))}
+                    <DeviceFrame
+                      app={housingApp}
+                      openLabel={String(t('housingProtoStart'))}
+                      cover={<img src={publicUrl('housing-hero-mockup.png')} alt="HomeTimeline app, Week 1 screen" className="absolute inset-0 m-auto h-[84%] w-[84%] object-contain" />}
                     />
                   </div>
                 </motion.section>

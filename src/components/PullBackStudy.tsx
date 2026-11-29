@@ -1,5 +1,7 @@
 import { useId, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
+import DeviceFrame from './DeviceFrame';
+import { PULLBACK_LIVE, pullbackApp } from './prototypeApps';
 
 const ease = [0.25, 0.1, 0.25, 1] as const;
 
@@ -1534,6 +1536,24 @@ export default function PullBackStudy() {
               <p className="type-body text-[var(--color-text-muted)] leading-relaxed">{item.text}</p>
             </div>
           ))}
+        </div>
+      </Block>
+
+      <Block title="Try the app">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] gap-[var(--space-xl)] md:gap-[var(--space-xxl)] items-center">
+          <div>
+            <p className="text-[1.2rem] leading-relaxed max-w-md m-0">
+              The live web app, running inside the phone. Open it to come into the room and start a session.
+            </p>
+            <a className="spine-open mt-[var(--space-lg)]" href={PULLBACK_LIVE} target="_blank" rel="noopener noreferrer">
+              Open in a new tab ↗
+            </a>
+          </div>
+          <DeviceFrame
+            app={pullbackApp}
+            openLabel="Open the app"
+            cover={<img src={screens[0].src} alt="Pull It, the welcome screen" className="absolute inset-0 m-auto h-[84%] w-[84%] object-contain" />}
+          />
         </div>
       </Block>
 

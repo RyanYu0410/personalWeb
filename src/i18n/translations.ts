@@ -143,8 +143,8 @@ const translations = {
     housingVideoEmbedTitle: 'UI design for student housing in NYC — video walkthrough',
     housingVideoOpenYouTube: 'Watch on YouTube',
     housingProtoLabel: 'Try the prototype',
-    housingProtoText: 'The clickable Figma prototype of the timeline app. It starts on the welcome screen and runs in the browser.',
-    housingProtoStart: 'Start prototype',
+    housingProtoText: 'A working version of the HomeTimeline app, built from the Figma prototype. Open it to check off tasks, edit the timeline, and switch between tabs.',
+    housingProtoStart: 'Open the app',
     housingProtoOpen: 'Open in Figma',
 
     housingIntro: 'A research-driven project exploring how NYC college students \u2014 especially international students \u2014 navigate the off-campus housing process. Through interviews, competitive analysis, and iterative prototyping, we designed a timeline-based tool that supports students throughout the entire academic year.',
@@ -525,8 +525,8 @@ const translations = {
     housingVideoEmbedTitle: '纽约学生住房 UI 设计演示',
     housingVideoOpenYouTube: '在 YouTube 观看',
     housingProtoLabel: '试用原型',
-    housingProtoText: '时间线应用的可点击 Figma 原型，从欢迎页开始，可直接在浏览器中操作。',
-    housingProtoStart: '开始体验',
+    housingProtoText: '根据 Figma 原型做成的可操作版 HomeTimeline 应用。打开后可以勾选任务、编辑时间线、切换标签页。',
+    housingProtoStart: '打开应用',
     housingProtoOpen: '在 Figma 中打开',
 
     housingIntro: '一个以研究驱动的项目，探索纽约大学生——尤其是国际学生——如何应对校外找房。通过访谈、竞品分析和迭代原型设计，我们设计了一个基于时间线的工具，支持学生度过整个学年。',
