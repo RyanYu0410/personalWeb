@@ -1,52 +1,14 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import { useLowPower } from '../../lib/device';
+import { C, font, press, push, NavContext, useNav, type HousingNav, type IconName, type Route } from './theme';
+import { Avatar, Icon, PrimaryButton, Screen, Sheet } from './kit';
+import { ListingDetail, ListRoom, LandingMap, MoveIn, ProfileSheet, Sublets, type ProfileData } from './extras';
+import { initialListings, type Listing } from './data';
 
 /* A coded version of the HomeTimeline Figma prototype (Student-Housing_TimelineV2),
-   with real app behavior: state that sticks, push/pop screens, animated progress. */
-
-const C = {
-  bg: '#F7F5F0',
-  card: '#FFFFFF',
-  ink: '#1F1F1F',
-  sub: '#8E8D88',
-  line: '#E3E0D8',
-  slate: '#5D7E82',
-  coral: '#D7776A',
-  dark: '#1F1F1F',
-};
-const font = '-apple-system, "SF Pro Text", Inter, system-ui, sans-serif';
-const push = { type: 'spring', stiffness: 380, damping: 38 } as const;
-const press = { scale: 0.96 };
-
-/* ── Icons ─────────────────────────────────── */
-type IconName = 'house' | 'plane' | 'snow' | 'box' | 'pin' | 'people' | 'compass' | 'user' | 'calendar' | 'check' | 'thumb' | 'trend' | 'back' | 'save' | 'chev' | 'dollar' | 'list';
-function Icon({ name, size = 20, stroke = 1.7 }: { name: IconName; size?: number; stroke?: number }) {
-  const p = {
-    house: <path d="M4 11.5 12 5l8 6.5V20H4z M10 20v-5h4v5" />,
-    plane: <path d="M10.5 13.5 4 11l1.5-1.5 7 1L17 6c.8-.8 2.2-.8 3 0s.8 2.2 0 3l-4.5 4.5 1 7L15 22l-2.5-6.5L9 19v2.5L7.5 23 6 19l-4-1.5L3.5 16H6z" />,
-    snow: <path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2" />,
-    box: <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9" />,
-    pin: <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />,
-    people: <path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.2 2.5 3.5 5.2" />,
-    compass: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm3.5-12.5-2 5-5 2 2-5z" />,
-    user: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21c.7-4 3.7-6.5 7.5-6.5s6.8 2.5 7.5 6.5" />,
-    calendar: <path d="M4 6h16v15H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4" />,
-    check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
-    thumb: <path d="M7 10v10H4V10zm0 0 4-7c1.5 0 2.5 1 2.2 2.6L12.6 9H19a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 17.5 20H7" />,
-    trend: <path d="m3 17 6-6 4 4 8-8M15 7h6v6" />,
-    back: <path d="M19 12H5m6-6-6 6 6 6" />,
-    save: <path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" />,
-    chev: <path d="m9 6 6 6-6 6" />,
-    dollar: <path d="M12 3v18M16.5 7.5c-.6-1.5-2.3-2.5-4.5-2.5-2.6 0-4.5 1.3-4.5 3.3 0 4.7 9.5 2.3 9.5 7.2 0 2-2.1 3.5-5 3.5-2.4 0-4.3-1.1-5-2.8" />,
-    list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
-  }[name];
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      {p}
-    </svg>
-  );
-}
+   with real app behavior: state that sticks, push/pop screens, animated progress.
+   Screens beyond the prototype (Break Sublets, Move-in, the map) come from the case-study slides. */
 
 export function HomeTimelineIcon() {
   return (
@@ -93,40 +55,6 @@ const initialPosts: Post[] = [
 const tagColor = { Landing: C.slate, Sublet: C.coral, 'Long-term': C.dark } as const;
 
 /* ── Small parts ───────────────────────────── */
-function Screen({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      className={`absolute inset-0 overflow-y-auto overflow-x-hidden ${className}`}
-      style={{ background: C.bg, scrollbarWidth: 'none', paddingTop: 'var(--app-top, 54px)', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function PrimaryButton({ children, onClick, disabled }: { children: ReactNode; onClick?: () => void; disabled?: boolean }) {
-  return (
-    <motion.button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      whileTap={disabled ? undefined : press}
-      className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full border-0 text-[15px] font-medium text-white transition-colors"
-      style={{ background: disabled ? '#C9C7C2' : C.dark }}
-    >
-      {children}
-    </motion.button>
-  );
-}
-
-function Avatar() {
-  return (
-    <span className="flex h-[38px] w-[38px] items-center justify-center rounded-full text-white" style={{ background: C.slate }}>
-      <Icon name="user" size={18} />
-    </span>
-  );
-}
-
 /* Fixed-seed scatter so renders stay pure. */
 const rand = (i: number, k: number) => {
   const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
@@ -267,12 +195,7 @@ function Dates({ start, end, setStart, setEnd, onBack, onNext }: { start: string
 }
 
 function PhaseStepper({ phases }: { phases: Phase[] }) {
-  const [tip, setTip] = useState<string | null>(null);
-  useEffect(() => {
-    if (!tip) return;
-    const id = setTimeout(() => setTip(null), 1800);
-    return () => clearTimeout(id);
-  }, [tip]);
+  const nav = useNav();
   return (
     <div className="relative mt-[14px]">
       <div className="absolute left-[16%] right-[16%] top-[15px] h-[2px]" style={{ background: C.line }} />
@@ -285,7 +208,8 @@ function PhaseStepper({ phases }: { phases: Phase[] }) {
               key={p.key}
               type="button"
               whileTap={press}
-              onClick={() => setTip(current ? null : p.key)}
+              onClick={() => nav.open('editor')}
+              aria-label={`${p.short}, weeks ${p.start} to ${p.end}. Edit timeline`}
               className="relative flex flex-col items-center gap-[7px] border-0 bg-transparent p-0"
             >
               <span
@@ -295,19 +219,6 @@ function PhaseStepper({ phases }: { phases: Phase[] }) {
                 <Icon name={p.icon} size={15} />
               </span>
               <span className="text-[11px]" style={{ color: current ? C.slate : C.sub, fontWeight: current ? 600 : 400 }}>{p.short}</span>
-              <AnimatePresence>
-                {tip === p.key && (
-                  <motion.span
-                    className="absolute -top-[34px] whitespace-nowrap rounded-full px-[10px] py-[5px] text-[11px] text-white"
-                    style={{ background: C.dark }}
-                    initial={{ opacity: 0, y: 6, scale: 0.9 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4 }}
-                  >
-                    Starts week {p.start}
-                  </motion.span>
-                )}
-              </AnimatePresence>
             </motion.button>
           );
         })}
@@ -593,54 +504,53 @@ function Community({ posts, setPosts }: { posts: Post[]; setPosts: (fn: (p: Post
       >
         <Icon name="trend" size={16} /> Share your experience
       </motion.button>
-      <AnimatePresence>
-        {sheet && (
-          <>
-            <motion.div className="absolute inset-0 z-30 bg-black/30" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSheet(false)} />
-            <motion.div
-              className="absolute inset-x-0 bottom-0 z-40 rounded-t-[22px] bg-white px-[22px] pt-[10px]"
-              style={{ paddingBottom: 'calc(14px + var(--app-bottom, 26px))' }}
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={push}
-              drag="y"
-              dragConstraints={{ top: 0, bottom: 0 }}
-              dragElastic={{ top: 0, bottom: 0.6 }}
-              onDragEnd={(_, info) => info.offset.y > 80 && setSheet(false)}
-            >
-              <div className="mx-auto h-[5px] w-[38px] rounded-full bg-black/15" />
-              <p className="m-0 mt-[16px] text-[17px] font-semibold" style={{ color: C.ink }}>Share your experience</p>
-              <textarea
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder="Where did you stay, and what would you tell a new student?"
-                rows={4}
-                className="mt-[14px] w-full resize-none rounded-[12px] border p-[12px] text-[16px] outline-none focus:shadow-[0_0_0_3px_rgba(93,126,130,0.25)]"
-                style={{ borderColor: C.line, fontFamily: font, color: C.ink }}
-              />
-              <div className="mt-[14px]">
-                <PrimaryButton onClick={send} disabled={!draft.trim()}>Post</PrimaryButton>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      <Sheet open={sheet} onClose={() => setSheet(false)} title="Share your experience">
+        <textarea
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Where did you stay, and what would you tell a new student?"
+          rows={4}
+          className="mt-[14px] w-full resize-none rounded-[12px] border bg-white p-[12px] text-[16px] outline-none focus:shadow-[0_0_0_3px_rgba(93,126,130,0.25)]"
+          style={{ borderColor: C.line, fontFamily: font, color: C.ink }}
+        />
+        <div className="mt-[14px]">
+          <PrimaryButton onClick={send} disabled={!draft.trim()}>Post</PrimaryButton>
+        </div>
+      </Sheet>
     </>
   );
 }
 
-function Explore({ phases, onLanding }: { phases: Phase[]; onLanding: () => void }) {
+function Explore({ phases }: { phases: Phase[] }) {
+  const nav = useNav();
   const total = 32;
-  const cards = [
-    { p: phases[0], badge: `Week ${phases[0].start}-${phases[0].end}`, title: 'A New Start', body: 'Your first weeks in a new city. Find temporary housing near campus while you settle in and complete essential tasks.', facts: [['pin', '6 housing options near campus'], ['list', 'Essential tasks: Bank account, phone number, explore neighborhoods'], ['dollar', 'Budget: $180-450/week']] as [IconName, string][], link: 'Explore Landing phase' },
-    { p: phases[1], badge: 'Winter + Summer', title: 'Break Sublets', body: 'Going home for winter or summer? Sublet your room to offset rent costs.', facts: [] as [IconName, string][] },
-    { p: phases[2], badge: `Week 6-${total}`, title: 'Move-in', body: 'Decide to renew your lease or find a new place.', facts: [] as [IconName, string][] },
+  const cards: { p: Phase; badge: string; title: string; body: string; facts: [IconName, string][]; link: string; to: Route }[] = [
+    {
+      p: phases[0], badge: `Week ${phases[0].start}-${phases[0].end}`, title: 'A New Start',
+      body: 'Your first weeks in a new city. Find temporary housing near campus while you settle in and complete essential tasks.',
+      facts: [['pin', '6 housing options near campus'], ['check', 'Essential tasks: Bank account, phone number, explore neighborhoods'], ['dollar', 'Budget: $180-450/week']],
+      link: 'Explore Landing phase', to: 'landing',
+    },
+    {
+      p: phases[1], badge: 'Winter + Summer', title: 'Break Sublets',
+      body: 'Going home for winter or summer? Sublet your room to offset rent costs and help other students find temporary housing.',
+      facts: [['calendar', '"Draft now, post later" planner'], ['dollar', 'Empty room cost calculator'], ['clock', 'Post 6-8 weeks before break starts']],
+      link: 'Explore Break tools', to: 'sublets',
+    },
+    {
+      p: phases[2], badge: 'Year 2', title: 'Move-in',
+      body: "Year-end decision time. Should you renew your current lease or find a new place? We'll help you think it through.",
+      facts: [['check', 'Renew vs. move decision assistant'], ['pin', 'Long-term housing options for year 2'], ['calendar', 'Move-out logistics planner']],
+      link: 'Explore Move-in phase', to: 'movein',
+    },
   ];
   return (
     <Screen className="pb-[120px]">
       <div className="flex items-center justify-between px-[22px] pb-[12px]">
-        <p className="m-0 text-[20px]" style={{ color: C.ink }}>Explore</p>
+        <div>
+          <p className="m-0 text-[20px]" style={{ color: C.ink }}>Explore</p>
+          <p className="m-0 mt-[4px] text-[11px]" style={{ color: C.sub }}>Three phases of your housing journey</p>
+        </div>
         <Avatar />
       </div>
       <div className="border-t px-[22px]" style={{ borderColor: '#2A2A2A' }}>
@@ -683,11 +593,9 @@ function Explore({ phases, onLanding }: { phases: Phase[]; onLanding: () => void
                 {text}
               </p>
             ))}
-            {c.link && (
-              <motion.button type="button" whileTap={press} onClick={onLanding} className="mt-[14px] flex items-center gap-[4px] border-0 bg-transparent p-0 text-[11px] font-medium" style={{ color: C.slate }}>
-                {c.link} <Icon name="chev" size={12} />
-              </motion.button>
-            )}
+            <motion.button type="button" whileTap={press} onClick={() => nav.open(c.to)} className="mt-[14px] flex items-center gap-[4px] border-0 bg-transparent p-0 text-[11px] font-medium" style={{ color: c.p.color }}>
+              {c.link} <Icon name="chev" size={12} />
+            </motion.button>
           </motion.section>
         ))}
       </div>
@@ -731,44 +639,63 @@ function TabBar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
 }
 
 /* ── App ───────────────────────────────────── */
-type Route = 'welcome' | 'dates' | 'main' | 'editor';
-const order: Route[] = ['welcome', 'dates', 'main', 'editor'];
-
 export default function HomeTimelineApp() {
-  const [route, setRoute] = useState<Route>('welcome');
+  const [stack, setStack] = useState<Route[]>(['welcome']);
   const [dir, setDir] = useState(1);
+  const route = stack[stack.length - 1];
   const [tab, setTab] = useState<Tab>('now');
   const [start, setStart] = useState('2025-09-02');
   const [end, setEnd] = useState('2026-05-15');
   const [tasks, setTasks] = useState(initialTasks);
   const [phases, setPhases] = useState(initialPhases);
   const [posts, setPosts] = useState(initialPosts);
+  const [listings, setListings] = useState<Listing[]>(initialListings);
+  const [listingId, setListingId] = useState(initialListings[0].id);
+  const [profile, setProfile] = useState<ProfileData>({ name: 'Alex Chen', email: 'alex.chen@university.edu', year: '2024–2025' });
+  const [profileOpen, setProfileOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [tabDir, setTabDir] = useState(1);
+  const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
 
-  const go = (r: Route) => {
-    setDir(order.indexOf(r) >= order.indexOf(route) ? 1 : -1);
-    setRoute(r);
+  const open = (r: Route) => {
+    setDir(1);
+    setStack((s) => [...s, r]);
+  };
+  const back = () => {
+    setDir(-1);
+    setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
+  };
+  const reset = (r: Route) => {
+    setDir(1);
+    setStack([r]);
   };
   useEffect(() => {
     if (!toast) return;
-    const id = setTimeout(() => setToast(null), 1600);
+    const id = setTimeout(() => setToast(null), 1800);
     return () => clearTimeout(id);
   }, [toast]);
 
-  const back = route === 'dates' ? () => go('welcome') : route === 'editor' ? () => go('main') : null;
+  const nav: HousingNav = useMemo(
+    () => ({ openProfile: () => setProfileOpen(true), toast: setToast, open, back, overlay }),
+    [overlay],
+  );
+
+  // Edge-swipe back on pushed screens (not on the map, which pans with a drag).
+  const canSwipeBack = stack.length > 1 && route !== 'main' && route !== 'landing';
 
   const tabs: Tab[] = ['community', 'now', 'explore'];
   const changeTab = (t: Tab) => {
     setTabDir(tabs.indexOf(t) - tabs.indexOf(tab));
     setTab(t);
   };
+  const listing = listings.find((l) => l.id === listingId) ?? listings[0];
+  const withTabs = route === 'main' || route === 'landing' || route === 'sublets' || route === 'movein' || route === 'listroom' || route === 'listing';
 
   const view =
     route === 'welcome' ? (
-      <Welcome onStart={() => go('dates')} />
+      <Welcome onStart={() => open('dates')} />
     ) : route === 'dates' ? (
-      <Dates start={start} end={end} setStart={setStart} setEnd={setEnd} onBack={() => go('welcome')} onNext={() => go('main')} />
+      <Dates start={start} end={end} setStart={setStart} setEnd={setEnd} onBack={back} onNext={() => reset('main')} />
     ) : route === 'editor' ? (
       <Editor
         start={start}
@@ -778,83 +705,144 @@ export default function HomeTimelineApp() {
         phases={phases}
         setPhases={setPhases}
         onBack={(saved) => {
-          go('main');
+          back();
           if (saved) setToast('Timeline saved');
         }}
       />
+    ) : route === 'landing' ? (
+      <LandingMap />
+    ) : route === 'sublets' ? (
+      <Sublets
+        listings={listings}
+        onOpen={(id) => {
+          setListingId(id);
+          open('listing');
+        }}
+      />
+    ) : route === 'listing' ? (
+      <ListingDetail listing={listing} />
+    ) : route === 'listroom' ? (
+      <ListRoom
+        onSubmit={(l) => {
+          setListings((ls) => [l, ...ls]);
+          back();
+          setToast(l.mine === 'live' ? 'Your room is listed' : 'Draft saved');
+        }}
+      />
+    ) : route === 'movein' ? (
+      <MoveIn />
     ) : (
-      <>
-        <AnimatePresence initial={false} custom={tabDir}>
-          <motion.div
-            key={tab}
-            className="absolute inset-0"
-            custom={tabDir}
-            variants={{
-              enter: (d: number) => ({ opacity: 0, x: d * 24 }),
-              center: { opacity: 1, x: 0 },
-              exit: (d: number) => ({ opacity: 0, x: d * -24 }),
-            }}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.22, ease: 'easeOut' }}
-          >
-            {tab === 'now' && <Now tasks={tasks} setTasks={setTasks} phases={phases} onTimeline={() => go('editor')} />}
-            {tab === 'community' && <Community posts={posts} setPosts={setPosts} />}
-            {tab === 'explore' && <Explore phases={phases} onLanding={() => changeTab('now')} />}
-          </motion.div>
-        </AnimatePresence>
-        <TabBar tab={tab} setTab={changeTab} />
-      </>
-    );
-
-  return (
-    <div
-      className="absolute inset-0 overflow-hidden select-none [&_input]:select-text [&_textarea]:select-text"
-      style={{ background: C.bg, fontFamily: font, color: C.ink, WebkitFontSmoothing: 'antialiased', WebkitTapHighlightColor: 'transparent', WebkitTouchCallout: 'none' }}
-    >
-      <AnimatePresence initial={false} custom={dir}>
+      <AnimatePresence initial={false} custom={tabDir}>
         <motion.div
-          key={route === 'main' ? 'main' : route}
+          key={tab}
           className="absolute inset-0"
-          custom={dir}
+          custom={tabDir}
           variants={{
-            enter: (d: number) => ({ x: d > 0 ? '100%' : '-28%', opacity: d > 0 ? 1 : 0.6 }),
-            center: { x: 0, opacity: 1 },
-            exit: (d: number) => ({ x: d > 0 ? '-28%' : '100%', opacity: d > 0 ? 0.6 : 1 }),
+            enter: (d: number) => ({ opacity: 0, x: d * 24 }),
+            center: { opacity: 1, x: 0 },
+            exit: (d: number) => ({ opacity: 0, x: d * -24 }),
           }}
           initial="enter"
           animate="center"
           exit="exit"
-          transition={push}
-          style={{ boxShadow: '-12px 0 30px rgba(0,0,0,0.08)', touchAction: back ? 'pan-y' : undefined }}
-          /* iOS back swipe on pushed screens */
-          drag={back ? 'x' : false}
-          dragDirectionLock
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={{ left: 0, right: 0.9 }}
-          dragSnapToOrigin
-          onDragEnd={(_, info) => {
-            if (back && (info.offset.x > 110 || info.velocity.x > 500)) back();
-          }}
+          transition={{ duration: 0.22, ease: 'easeOut' }}
         >
-          {view}
+          {tab === 'now' && <Now tasks={tasks} setTasks={setTasks} phases={phases} onTimeline={() => open('editor')} />}
+          {tab === 'community' && <Community posts={posts} setPosts={setPosts} />}
+          {tab === 'explore' && <Explore phases={phases} />}
         </motion.div>
       </AnimatePresence>
-      <AnimatePresence>
-        {toast && (
+    );
+
+  return (
+    <NavContext.Provider value={nav}>
+      <div
+        className="absolute inset-0 overflow-hidden select-none [&_input]:select-text [&_textarea]:select-text"
+        style={{ background: C.bg, fontFamily: font, color: C.ink, WebkitFontSmoothing: 'antialiased', WebkitTapHighlightColor: 'transparent', WebkitTouchCallout: 'none' }}
+      >
+        <AnimatePresence initial={false} custom={dir}>
           <motion.div
-            className="absolute left-1/2 z-50 flex items-center gap-[8px] rounded-full px-[16px] py-[10px] text-[13px] font-medium text-white shadow-lg"
-            style={{ background: C.dark, x: '-50%', top: 'calc(var(--app-top, 54px) + 8px)' }}
-            initial={{ y: -30, opacity: 0, scale: 0.9 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: -20, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            key={route === 'main' ? 'main' : `${route}-${stack.length}`}
+            className="absolute inset-0"
+            custom={dir}
+            variants={{
+              enter: (d: number) => ({ x: d > 0 ? '100%' : '-28%', opacity: d > 0 ? 1 : 0.6 }),
+              center: { x: 0, opacity: 1 },
+              exit: (d: number) => ({ x: d > 0 ? '-28%' : '100%', opacity: d > 0 ? 0.6 : 1 }),
+            }}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={push}
+            style={{ boxShadow: '-12px 0 30px rgba(0,0,0,0.08)', touchAction: canSwipeBack ? 'pan-y' : undefined }}
+            /* iOS back swipe on pushed screens */
+            drag={canSwipeBack ? 'x' : false}
+            dragDirectionLock
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={{ left: 0, right: 0.9 }}
+            dragSnapToOrigin
+            onDragEnd={(_, info) => {
+              if (canSwipeBack && (info.offset.x > 110 || info.velocity.x > 500)) back();
+            }}
           >
-            <Icon name="check" size={15} stroke={2.4} /> {toast}
+            {view}
           </motion.div>
+        </AnimatePresence>
+
+        {/* The tab bar stays put while Explore's pushed screens slide underneath it */}
+        {withTabs && (
+          <TabBar
+            tab={route === 'main' ? tab : 'explore'}
+            setTab={(t) => {
+              if (route !== 'main') {
+                setDir(-1);
+                setStack(['main']);
+                setTab(t);
+              } else changeTab(t);
+            }}
+          />
         )}
-      </AnimatePresence>
-    </div>
+
+        {/* Sheets render here, above the tab bar */}
+        <div ref={setOverlay} className="pointer-events-none absolute inset-0 z-[45]" />
+
+        <ProfileSheet
+          open={profileOpen}
+          onClose={() => setProfileOpen(false)}
+          profile={profile}
+          setProfile={(p) => {
+            setProfile(p);
+            setToast('Profile saved');
+          }}
+          done={tasks.filter((t) => t.done).length}
+          total={tasks.length}
+          onSaved={() => {
+            setProfileOpen(false);
+            if (route !== 'landing') open('landing');
+          }}
+          onSignOut={() => {
+            setProfileOpen(false);
+            setTasks(initialTasks);
+            setTab('now');
+            reset('welcome');
+          }}
+        />
+
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              className="absolute left-1/2 z-50 flex items-center gap-[8px] whitespace-nowrap rounded-full px-[16px] py-[10px] text-[13px] font-medium text-white shadow-lg"
+              style={{ background: C.dark, x: '-50%', top: 'calc(var(--app-top, 54px) + 8px)' }}
+              initial={{ y: -30, opacity: 0, scale: 0.9 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: -20, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+            >
+              <Icon name="check" size={15} stroke={2.4} /> {toast}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </NavContext.Provider>
   );
 }

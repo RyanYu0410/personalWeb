@@ -11,7 +11,7 @@ import {
 } from 'framer-motion';
 import SwipeDeck from './components/SwipeDeck';
 import DeviceFrame from './components/DeviceFrame';
-import { HOUSING_FIGMA, housingApp } from './components/prototypeApps';
+import { HOUSING_FIGMA, housingApp, mtaApp } from './components/prototypeApps';
 import {
   about,
   home,
@@ -2023,6 +2023,25 @@ function App() {
                       <p className="text-[0.95rem] text-[var(--color-text-muted)] leading-relaxed">{String(t('trainPhoneWideSub'))}</p>
                     </figcaption>
                   </motion.figure>
+
+                  {/* ── Try the app ── */}
+                  <motion.div
+                    className="mt-[var(--space-xxxl)] grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] gap-[var(--space-xl)] md:gap-[var(--space-xxl)] items-center"
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-10% 0px' }}
+                    transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+                  >
+                    <div>
+                      <Sign as="h4" className="mb-[var(--space-md)]">{String(t('trainTryLabel'))}</Sign>
+                      <p className="text-[1.2rem] leading-relaxed max-w-md m-0">{String(t('trainTryText'))}</p>
+                    </div>
+                    <DeviceFrame
+                      app={mtaApp}
+                      openLabel={String(t('housingProtoStart'))}
+                      cover={<img src="./mta/screens/phone-arrivals.jpg" alt="MTA Live Arrivals, the arrivals screen" className="absolute inset-0 m-auto h-[84%] w-auto max-w-[84%] rounded-[18px] object-contain" />}
+                    />
+                  </motion.div>
                 </section>
 
                 {/* Video embed */}

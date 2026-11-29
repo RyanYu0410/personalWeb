@@ -1,5 +1,6 @@
 import type { DeviceApp } from './DeviceFrame';
 import HomeTimelineApp, { HomeTimelineIcon } from './housing-app/HomeTimelineApp';
+import MtaApp, { MtaIcon } from './mta-app/MtaApp';
 
 export const HOUSING_FIGMA =
   'https://www.figma.com/proto/tT7ysdhmstk0xfFosfKxIR/Student-Housing_TimelineV2?node-id=1-3&starting-point-node-id=1%3A3';
@@ -21,6 +22,15 @@ const pullIcon = (
       </svg>
     </span>
 );
+
+/* MTA Live Arrivals: a coded version of the TrainUI phone app with simulated live data. */
+export const mtaApp: DeviceApp = {
+  name: 'MTA Live',
+  icon: <MtaIcon />,
+  wallpaper: 'linear-gradient(165deg, #1B2A1F 0%, #2F4A2A 45%, #6CBE45 100%)',
+  darkStatus: true,
+  render: () => <MtaApp />,
+};
 
 /* The live PullBack web app, running inside the phone. It only loads once the app is opened. */
 export const pullbackApp: DeviceApp = {
