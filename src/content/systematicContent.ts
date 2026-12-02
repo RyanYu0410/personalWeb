@@ -114,17 +114,17 @@ export const about = {
 
 export const workIndex = {
   ui: [
-    { title: 'PullBack', outcome: 'A virtual study room where a simple pull resets focus and small wins grow a garden.', role: 'UI/UX · Vibe Coding', href: '#page-pullback', thumb: './cards/pullback.jpg', featured: true },
-    { title: 'MTA Live Arrivals', outcome: 'Real-time transit data visualization for NYC subway riders.', role: 'UI System + Data Viz', href: '#page-train', thumb: './cards/train.jpg', featured: true },
-    { title: 'Housing Solutions', outcome: 'Tools and Insights for a Smoother Housing Searching Experiences', role: 'UI System + UX', href: '#page-housing', thumb: './housing-hero.png', featured: true },
+    { title: 'PullBack', outcome: 'A virtual study room where a simple pull resets focus and small wins grow a garden.', role: 'UI/UX · Vibe Coding', href: '#page-pullback', thumb: './cards/pullback.jpg', featured: true, outcomeZh: '一个虚拟自习室：轻轻一拉，重新专注；点滴进步长成一座花园。', roleZh: 'UI/UX · 氛围编程' },
+    { title: 'MTA Live Arrivals', outcome: 'Real-time transit data visualization for NYC subway riders.', role: 'UI System + Data Viz', href: '#page-train', thumb: './cards/train.jpg', featured: true, outcomeZh: '为纽约地铁乘客做的实时到站数据可视化。', roleZh: 'UI 系统 + 数据可视化' },
+    { title: 'Housing Solutions', outcome: 'Tools and Insights for a Smoother Housing Searching Experiences', role: 'UI System + UX', href: '#page-housing', thumb: './housing-hero.png', featured: true, outcomeZh: '让找房更顺利的工具与洞察。', roleZh: 'UI 系统 + UX' },
   ],
   interactive: [
-    { title: 'Unstable Mirror', outcome: 'A browser mirror that turns a live portrait into a botanical AI reflection.', role: 'Interactive / AI', href: '#page-mirror', thumb: './cards/mirror.jpg', featured: true },
-    { title: 'NoteBlock', outcome: 'A clock-table instrument where colored fruits play Euclidean rhythms.', role: 'p5.js + Tone.js', href: '#page-noteblock', thumb: './cards/noteblock.jpg', featured: true },
-    { title: 'Electronbot', outcome: 'A shoulder-worn robot that speaks first when two people are ready to talk.', role: 'Social Robotics · Fabrication', href: '#page-electronbot', thumb: './cards/electronbot.jpg', featured: true },
-    { title: 'Mend Loop', outcome: 'A co-op VR game where everyday objects become parts that repair a shared world.', role: 'VR · Unity · Blender', href: '#page-mendloop', thumb: './cards/mendloop.jpg', featured: true },
-    { title: 'FeelWay', outcome: 'A haptic cart and tactile shelf that help visually impaired shoppers find and confirm products.', role: 'Inclusive · Industrial Design', href: '#page-feelway', thumb: './cards/feelway.jpg', featured: true },
-    { title: 'Zero-kit AR Poker', outcome: 'Face-to-face multiplayer AR poker on shared table.', role: 'Unity/AR', href: '#page-poker', thumb: './cards/poker.jpg', featured: true },
+    { title: 'Unstable Mirror', outcome: 'A browser mirror that turns a live portrait into a botanical AI reflection.', role: 'Interactive / AI', href: '#page-mirror', thumb: './cards/mirror.jpg', featured: true, outcomeZh: '一面浏览器镜子，把实时肖像变成植物般的 AI 倒影。', roleZh: '交互 / AI' },
+    { title: 'NoteBlock', outcome: 'A clock-table instrument where colored fruits play Euclidean rhythms.', role: 'p5.js + Tone.js', href: '#page-noteblock', thumb: './cards/noteblock.jpg', featured: true, outcomeZh: '一张时钟桌面乐器，彩色水果弹奏欧几里得节奏。', roleZh: 'p5.js + Tone.js' },
+    { title: 'Electronbot', outcome: 'A shoulder-worn robot that speaks first when two people are ready to talk.', role: 'Social Robotics · Fabrication', href: '#page-electronbot', thumb: './cards/electronbot.jpg', featured: true, outcomeZh: '一个肩上机器人，在两个人都准备好时替你说出第一句话。', roleZh: '社交机器人 · 制作' },
+    { title: 'Mend Loop', outcome: 'A co-op VR game where everyday objects become parts that repair a shared world.', role: 'VR · Unity · Blender', href: '#page-mendloop', thumb: './cards/mendloop.jpg', featured: true, outcomeZh: '一款合作式 VR 游戏，日常物件变成零件，修复共享的世界。', roleZh: 'VR · Unity · Blender' },
+    { title: 'FeelWay', outcome: 'A haptic cart and tactile shelf that help visually impaired shoppers find and confirm products.', role: 'Inclusive · Industrial Design', href: '#page-feelway', thumb: './cards/feelway.jpg', featured: true, outcomeZh: '触觉购物车和触觉货架，帮助视障购物者找到并确认商品。', roleZh: '包容性设计 · 工业设计' },
+    { title: 'Zero-kit AR Poker', outcome: 'Face-to-face multiplayer AR poker on shared table.', role: 'Unity/AR', href: '#page-poker', thumb: './cards/poker.jpg', featured: true, outcomeZh: '在共享桌面上面对面玩的多人 AR 扑克。', roleZh: 'Unity/AR' },
   ],
   research: [
   ],

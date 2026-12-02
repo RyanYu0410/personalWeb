@@ -178,7 +178,7 @@ function AppSheet({ app, open, onClose }: { app: DeviceApp; open: boolean; onClo
 
   const font = '-apple-system, "SF Pro Text", Inter, system-ui, sans-serif';
   return (
-    <div className="fixed inset-0 z-[200]" style={{ pointerEvents: open ? 'auto' : 'none' }} role="dialog" aria-modal="true" aria-label={app.name} aria-hidden={!open}>
+    <div data-no-translate className="fixed inset-0 z-[200]" style={{ pointerEvents: open ? 'auto' : 'none' }} role="dialog" aria-modal="true" aria-label={app.name} aria-hidden={!open}>
       <motion.div
         className="absolute inset-0 bg-black"
         initial={{ opacity: 0 }}
@@ -323,7 +323,7 @@ export default function DeviceFrame({ app, cover, openLabel }: { app: DeviceApp;
   }
 
   return (
-    <div className="relative mx-auto" style={{ width: 'min(100%, 21rem, calc((100svh - 7rem) * 0.462))' }}>
+    <div data-no-translate className="relative mx-auto" style={{ width: 'min(100%, 21rem, calc((100svh - 7rem) * 0.462))' }}>
       {/* Side buttons */}
       <span className="absolute -left-[3px] top-[18%] h-[6%] w-[3px] rounded-l bg-[#2A2A2C]" />
       <span className="absolute -left-[3px] top-[27%] h-[10%] w-[3px] rounded-l bg-[#2A2A2C]" />

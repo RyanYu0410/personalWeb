@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import BlurText from './BlurText';
+import { useLang } from '../i18n/context';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,6 +14,8 @@ interface SpineItem {
   href: string;
   thumb?: string;
   featured?: boolean;
+  outcomeZh?: string;
+  roleZh?: string;
 }
 
 interface InteractiveThreeSpineProps {
@@ -25,6 +28,8 @@ interface InteractiveThreeSpineProps {
 
 export default function InteractiveThreeSpine({ workIndex }: InteractiveThreeSpineProps) {
   const gsapTriggersRef = useRef<ScrollTrigger[]>([]);
+  const { lang } = useLang();
+  const zh = lang === 'zh';
 
   const cardRef = useCallback((el: HTMLAnchorElement | null) => {
     if (!el) return;
@@ -106,7 +111,7 @@ export default function InteractiveThreeSpine({ workIndex }: InteractiveThreeSpi
                 <div className="spine-card-placeholder" />
               )}
               <div className="spine-card-content">
-                <span className="spine-card-role">{item.role}</span>
+                <span className="spine-card-role">{zh ? item.roleZh ?? item.role : item.role}</span>
                 <BlurText
                   text={item.title}
                   className="spine-card-title"
@@ -118,7 +123,8 @@ export default function InteractiveThreeSpine({ workIndex }: InteractiveThreeSpi
                   rootMargin="0px 0px -10% 0px"
                 />
                 <BlurText
-                  text={item.outcome}
+                  key={lang}
+                  text={zh ? item.outcomeZh ?? item.outcome : item.outcome}
                   className="spine-card-outcome"
                   delay={60}
                   animateBy="words"
