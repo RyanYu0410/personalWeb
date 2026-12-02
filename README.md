@@ -1,83 +1,84 @@
-# React + TypeScript + Vite
+# Ryan Yu — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal portfolio site with UX, interaction and product design case studies. Three of the projects include a working version of the app, running inside a phone frame on the page.
 
-## GitHub Pages
+**Live site:** https://ryanyu0410.github.io/personalWeb/
 
-The project is set up to deploy to GitHub Pages:
+## Projects
 
-1. Push the repo to GitHub (e.g. `username/personalWeb`).
-2. In the repo: **Settings → Pages → Build and deployment → Source** choose **GitHub Actions**.
-3. Pushing to `main` (or running the workflow manually) will build and deploy. The site will be at `https://<username>.github.io/personalWeb/`.
+| Page | Hash | What is on it |
+| --- | --- | --- |
+| Housing | `#page-housing` | Case study for HomeTimeline, a housing timeline app for international students. Includes the full app, built from the Figma prototype. |
+| Train UI | `#page-train` | MTA station display study. Includes MTA Live, an arrivals, route and G line map app. |
+| PullBack | `#page-pullback` | Focus app case study. Embeds the live PullBack web app. |
+| Electronbot | `#page-electronbot` | Desktop robot: form studies, structure, fabrication and assembly. |
+| AR Poker, Mirror, NoteBlock | `#page-poker`, `#page-mirror`, `#page-noteblock` | Shorter project studies. |
+| About, Resume | `#page-01`, `#page-08` | Bio and resume. |
 
-If your repo has a different name, change `base` in `vite.config.ts` to `'/your-repo-name/'`. For a user/org site at `https://<username>.github.io/`, set `base: ''`.
+The site is available in English and Chinese.
 
-Currently, two official plugins are available:
+## Phone apps
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+The apps on the Housing, Train UI and PullBack pages run inside `DeviceFrame`:
 
-## React Compiler
+- **Desktop:** a 390 × 844 iPhone screen scaled to fit the window, with a home screen, an app icon, a launch animation and a home indicator that closes the app.
+- **iPhone and narrow screens:** a cover image that opens the app as a native-size sheet. The sheet can be dragged down to close and has a full-screen mode.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| App | Source | Notes |
+| --- | --- | --- |
+| HomeTimeline | `src/components/housing-app/` | Onboarding, move-in timeline with tasks, timeline editor, community, explore, landing map, sublets, listing detail, list-your-room form, move-in search and profile. |
+| MTA Live | `src/components/mta-app/` | Arrivals, route planner, G line map, train view and station info. Arrivals come from a simulated model (8 minute headway, 2 minutes between stops) so countdowns and train positions agree. |
+| PullBack | iframe of https://ryanyu0410.github.io/pullback/ | Built in a separate repo. |
 
-## Expanding the ESLint configuration
+## Performance
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Full quality runs by default on desktops, laptops and phones. `src/lib/device.ts` samples the frame rate for the first 20 seconds; if frames stay slow, it adds `html.low-power`, which:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- lowers the ColorBends background resolution and frame rate,
+- removes backdrop blurs,
+- replaces text and page animations with simple fades.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Tech
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Vite 7, React 19, TypeScript
+- Tailwind CSS v4
+- framer-motion, GSAP
+- three.js (background shader and 3D spine)
+
+## Structure
+
+```
+src/
+  App.tsx              Pages, navigation and hash routing
+  index.css            Global styles, mobile and low-power rules
+  components/          Project studies, DeviceFrame, shared UI
+    housing-app/       HomeTimeline app
+    mta-app/           MTA Live app
+    prototypeApps.tsx  App definitions used by DeviceFrame
+  content/             Project study text
+  i18n/                English and Chinese strings
+  lib/device.ts        Phone detection and low-power probe
+public/                Images, PDFs and video for each project
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Development
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
+
+```bash
+npm run dev
+```
+
+```bash
+npm run build
+```
+
+```bash
+npm run lint
+```
+
+## Deployment
+
+Every push to `main` runs `.github/workflows/deploy-pages.yml`, which builds the site and publishes `dist/` to GitHub Pages. `base: './'` in `vite.config.ts` lets the build work at any Pages path.
