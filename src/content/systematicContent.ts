@@ -51,6 +51,8 @@ export const sectionMeta = [
   { id: 'page-noteblock', label: 'NoteBlock' },
   { id: 'page-pullback', label: 'PullBack' },
   { id: 'page-electronbot', label: 'Electronbot' },
+  { id: 'page-mendloop', label: 'Mend Loop' },
+  { id: 'page-feelway', label: 'FeelWay' },
   { id: 'page-04', label: 'Interactive' },
   { id: 'page-04a', label: 'Int Project' },
   { id: 'page-05', label: 'Research' },
@@ -120,6 +122,8 @@ export const workIndex = {
     { title: 'Unstable Mirror', outcome: 'A browser mirror that turns a live portrait into a botanical AI reflection.', role: 'Interactive / AI', href: '#page-mirror', thumb: './cards/mirror.jpg', featured: true },
     { title: 'NoteBlock', outcome: 'A clock-table instrument where colored fruits play Euclidean rhythms.', role: 'p5.js + Tone.js', href: '#page-noteblock', thumb: './cards/noteblock.jpg', featured: true },
     { title: 'Electronbot', outcome: 'A shoulder-worn robot that speaks first when two people are ready to talk.', role: 'Social Robotics · Fabrication', href: '#page-electronbot', thumb: './cards/electronbot.jpg', featured: true },
+    { title: 'Mend Loop', outcome: 'A co-op VR game where everyday objects become parts that repair a shared world.', role: 'VR · Unity · Blender', href: '#page-mendloop', thumb: './cards/mendloop.jpg', featured: true },
+    { title: 'FeelWay', outcome: 'A haptic cart and tactile shelf that help visually impaired shoppers find and confirm products.', role: 'Inclusive · Industrial Design', href: '#page-feelway', thumb: './cards/feelway.jpg', featured: true },
     { title: 'Zero-kit AR Poker', outcome: 'Face-to-face multiplayer AR poker on shared table.', role: 'Unity/AR', href: '#page-poker', thumb: './cards/poker.jpg', featured: true },
   ],
   research: [

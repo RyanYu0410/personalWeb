@@ -12,6 +12,8 @@ Personal portfolio site with UX, interaction and product design case studies. Th
 | Train UI | `#page-train` | MTA station display study. Includes MTA Live, an arrivals, route and G line map app. |
 | PullBack | `#page-pullback` | Focus app case study. Embeds the live PullBack web app. |
 | Electronbot | `#page-electronbot` | Desktop robot: form studies, structure, fabrication and assembly. |
+| Mend Loop | `#page-mendloop` | Co-op VR repair game: research, service design, user flow, Blender modeling, Unity code and outcome. |
+| FeelWay | `#page-feelway` | Haptic shopping system for visually impaired shoppers: research, journey map, system concept, prototypes and final renders. |
 | AR Poker, Mirror, NoteBlock | `#page-poker`, `#page-mirror`, `#page-noteblock` | Shorter project studies. |
 | About, Resume | `#page-01`, `#page-08` | Bio and resume. |
 

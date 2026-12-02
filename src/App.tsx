@@ -30,6 +30,8 @@ import ProjectStudy from './components/ProjectStudy';
 import { mirrorStudy, noteBlockStudy } from './content/projectStudies';
 import PullBackStudy from './components/PullBackStudy';
 import ElectronbotStudy from './components/ElectronbotStudy';
+import MendLoopStudy from './components/MendLoopStudy';
+import FeelWayStudy from './components/FeelWayStudy';
 import { BoardCompare, BuiltBoard, CrowdBand, FeedDiagram, LiveBoard, PhoneScreens, RideTimeline, VersionSplit } from './components/TrainBoard';
 import { Bullet, Sign, StatBoard, StripMap } from './components/MtaSign';
 import { MTA_FONT, lineFor, lines } from './components/mtaLines';
@@ -228,6 +230,8 @@ const navLabelKeys: Record<string, TranslationKey> = {
   'page-noteblock': 'navNoteBlock',
   'page-pullback': 'navPullBack',
   'page-electronbot': 'navElectronbot',
+  'page-mendloop': 'navMendLoop',
+  'page-feelway': 'navFeelWay',
   'page-04': 'navInteractive',
   'page-04a': 'navIntProject',
   'page-05': 'navResearch',
@@ -248,7 +252,7 @@ function App() {
   const [focusOpen, setFocusOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [spatialOpen, setSpatialOpen] = useState<'installation' | 'coding'>('installation');
-  const WORK_DETAIL_IDS = ['page-03', 'page-03a', 'page-housing', 'page-train', 'page-poker', 'page-mirror', 'page-noteblock', 'page-pullback', 'page-electronbot', 'page-04', 'page-04a', 'page-05', 'page-06', 'page-06a'] as const;
+  const WORK_DETAIL_IDS = ['page-03', 'page-03a', 'page-housing', 'page-train', 'page-poker', 'page-mirror', 'page-noteblock', 'page-pullback', 'page-electronbot', 'page-mendloop', 'page-feelway', 'page-04', 'page-04a', 'page-05', 'page-06', 'page-06a'] as const;
   const [workDetailId, setWorkDetailId] = useState<string | null>(() => {
     const id = window.location.hash.slice(1);
     return WORK_DETAIL_IDS.includes(id as (typeof WORK_DETAIL_IDS)[number]) ? id : null;
@@ -472,7 +476,7 @@ function App() {
       <nav aria-label="Section navigation" className="section-nav surface-glass">
         <div className="section-nav-links">
           {sectionMeta.map((item) => {
-            const isNested = ['page-03', 'page-03a', 'page-housing', 'page-train', 'page-poker', 'page-mirror', 'page-noteblock', 'page-pullback', 'page-electronbot', 'page-04', 'page-04a', 'page-05', 'page-06', 'page-06a'].includes(item.id);
+            const isNested = ['page-03', 'page-03a', 'page-housing', 'page-train', 'page-poker', 'page-mirror', 'page-noteblock', 'page-pullback', 'page-electronbot', 'page-mendloop', 'page-feelway', 'page-04', 'page-04a', 'page-05', 'page-06', 'page-06a'].includes(item.id);
             if (isNested) return null;
             return (
               <a
@@ -536,7 +540,7 @@ function App() {
                 {(() => {
                   let idx = 0;
                   return sectionMeta.map((item) => {
-                    const isNested = ['page-housing', 'page-train', 'page-poker', 'page-mirror', 'page-noteblock', 'page-pullback', 'page-electronbot'].includes(item.id);
+                    const isNested = ['page-housing', 'page-train', 'page-poker', 'page-mirror', 'page-noteblock', 'page-pullback', 'page-electronbot', 'page-mendloop', 'page-feelway'].includes(item.id);
                     if (!isNested) return null;
                     const i = idx++;
                     return (
@@ -1797,6 +1801,8 @@ function App() {
             {workDetailId === 'page-noteblock' && <ProjectStudy project={noteBlockStudy} />}
             {workDetailId === 'page-pullback' && <PullBackStudy />}
             {workDetailId === 'page-electronbot' && <ElectronbotStudy />}
+            {workDetailId === 'page-mendloop' && <MendLoopStudy />}
+            {workDetailId === 'page-feelway' && <FeelWayStudy />}
             {workDetailId === 'page-train' && (
               <div className="mta-page" style={{ fontFamily: MTA_FONT }}>
                 {/* Hero */}
