@@ -2,6 +2,9 @@ import { useId, useRef, type PointerEvent as ReactPointerEvent, type ReactNode }
 import { motion } from 'framer-motion';
 import DeviceFrame from './DeviceFrame';
 import { PULLBACK_LIVE, pullbackApp } from './prototypeApps';
+import { useTx } from '../i18n/useTx';
+import { DriftDemo, EveningScrubber, FocusGarden } from './PullBackInteractive';
+import { AffinityBoard, AppGallery, HomeOrSchool, Interviewees, WireframeCompare } from './PullBackReal';
 
 const ease = [0.25, 0.1, 0.25, 1] as const;
 
@@ -139,11 +142,6 @@ const principles = [
   { n: '03', title: 'Small wins', text: 'They grow into a garden. Progress is visible, immediate, and tied to the session itself.' },
 ];
 
-const scope = [
-  { icon: 'home', label: 'A room for home study' },
-  { icon: 'people', label: 'Company that motivates' },
-  { icon: 'shield', label: 'Simple, safe, about learning' },
-];
 
 const impacts = [
   { kind: 'start' as const, label: 'Hard to start', text: 'Opening the book feels heavier than opening the phone.' },
@@ -237,34 +235,7 @@ const interventions = [
   },
 ];
 
-const people = [
-  {
-    name: 'Nicole',
-    meta: '13 · Student',
-    need: 'Clear starting structure, gentle reminders, and relief during breaks.',
-    note: 'Starts homework on purpose, then notifications and short videos take over. The phone is the break.',
-  },
-  {
-    name: 'Parent',
-    meta: '42 · Parent',
-    need: 'Trust-based guidance, less conflict, and support for self-regulation.',
-    note: 'Worried about phone addiction. Monitoring tools exist, but control and independence keep colliding.',
-  },
-  {
-    name: 'Emily',
-    meta: '13 · Student',
-    need: 'Social presence, less isolation, and light interaction while focusing.',
-    note: 'Prefers peers or a semi-social room. Studying alone feels lonely. Shared tasks hold attention.',
-  },
-];
 
-const clusters = [
-  { icon: 'user', title: 'Autonomy' },
-  { icon: 'hourglass', title: 'Too slow' },
-  { icon: 'cloud', title: 'A short relief' },
-  { icon: 'people', title: 'Company' },
-  { icon: 'spark', title: 'Instant reward' },
-];
 
 const competitors = [
   {
@@ -323,14 +294,6 @@ const day = [
   { time: '22:00+', label: 'Still awake' },
 ];
 
-const journey = [
-  { time: '19:00', stage: 'Get ready', emotion: 'Neutral', support: 'Smart reminder', thought: 'Let me put the phone away first.' },
-  { time: '19:05', stage: 'Plan learning', emotion: 'Uncertain', support: 'Learning plan', thought: 'What should I study, and where do I start?' },
-  { time: '19:10', stage: 'Enter the room', emotion: 'Calm', support: 'Virtual study room', thought: 'This room is quiet. Time to start.' },
-  { time: '19:15', stage: 'Study with others', emotion: 'Focused', support: 'Study group', thought: 'Everyone is studying. I can stay with it.' },
-  { time: '21:00', stage: 'Complete the task', emotion: 'Accomplished', support: 'Focus timer', thought: 'Pomodoro done. That felt good.' },
-  { time: '21:30', stage: 'Review and grow', emotion: 'Proud', support: 'Garden', thought: 'I stayed with it. The tree is taller.' },
-];
 
 const journeyArt = [
   './pullback/icons/reminder.png',
@@ -505,17 +468,6 @@ function SvgIcon({ name, x, y, size = 18, color = 'currentColor' }: { name: stri
     <svg x={x} y={y} width={size} height={size} viewBox="0 0 24 24" style={{ color }}>
       {iconNode(name)}
     </svg>
-  );
-}
-
-function IconTile({ name, label, tone = '#266B38' }: { name: string; label: string; tone?: string }) {
-  return (
-    <div className="flex flex-col items-center text-center gap-3 rounded-2xl border border-black/10 px-3 py-5 bg-black/[0.02]">
-      <span className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{ color: tone, background: '#F4EBE0' }}>
-        <Icon name={name} className="w-8 h-8" />
-      </span>
-      <span className="text-[0.95rem] font-medium leading-tight">{label}</span>
-    </div>
   );
 }
 
@@ -735,194 +687,6 @@ function ImpactArt({ kind }: { kind: 'start' | 'drift' | 'momentum' | 'doubt' })
           </>
         )}
       </g>
-    </svg>
-  );
-}
-
-function HomeSchool() {
-  const home = [
-    { icon: 'music', label: 'Short video', x: 200, y: 98 },
-    { icon: 'camera', label: 'Social', x: 238, y: 168 },
-    { icon: 'game', label: 'Games', x: 196, y: 236 },
-  ];
-  const school = [
-    { icon: 'book', label: 'Class' },
-    { icon: 'people', label: 'Friends' },
-    { icon: 'move', label: 'Movement' },
-  ];
-  return (
-    <svg viewBox="0 0 760 300" className="w-full" role="img" aria-label="At home the evening is the phone. At school the day is class, friends, and movement.">
-      <defs>
-        <linearGradient id="hs-home" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#F6D3A4" />
-          <stop offset="1" stopColor="#FBEBD3" />
-        </linearGradient>
-        <linearGradient id="hs-school" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#D9EAC6" />
-          <stop offset="1" stopColor="#F1F6E6" />
-        </linearGradient>
-        <linearGradient id="hs-night" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#273257" />
-          <stop offset="1" stopColor="#5B5E8E" />
-        </linearGradient>
-        <radialGradient id="hs-glow">
-          <stop offset="0" stopColor="#FFE7B0" stopOpacity="0.95" />
-          <stop offset="0.6" stopColor="#FFD58A" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#FFD58A" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="hs-sun">
-          <stop offset="0" stopColor="#FFF4C2" />
-          <stop offset="1" stopColor="#FFF4C2" stopOpacity="0" />
-        </radialGradient>
-        <filter id="hs-soft" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#5A3A12" floodOpacity="0.14" />
-        </filter>
-        <clipPath id="hs-clip-home">
-          <rect x="8" y="8" width="360" height="284" rx="22" />
-        </clipPath>
-        <clipPath id="hs-clip-school">
-          <rect x="392" y="8" width="360" height="284" rx="22" />
-        </clipPath>
-        <Grain id="hs-grain" opacity={0.1} />
-      </defs>
-
-      <g clipPath="url(#hs-clip-home)" filter="url(#hs-grain)">
-        <rect x="8" y="8" width="360" height="284" fill="url(#hs-home)" />
-        <rect x="8" y="246" width="360" height="46" fill="#EBC99A" />
-        <path d="M8 246h360" stroke="#D9AE76" strokeWidth="1.5" />
-        <rect x="268" y="22" width="78" height="62" rx="6" fill="url(#hs-night)" stroke="#C99A62" strokeWidth="4" />
-        <path d="M307 22v62M268 53h78" stroke="#C99A62" strokeWidth="3" />
-        <path d="M330 38a9 9 0 1 1-9-9 6.8 6.8 0 0 0 9 9z" fill="#FFF1C9" />
-        <circle cx="284" cy="36" r="1.4" fill="#FFF1C9" />
-        <circle cx="290" cy="72" r="1.1" fill="#FFF1C9" />
-        <circle cx="332" cy="74" r="1.3" fill="#FFF1C9" />
-        <circle cx="96" cy="152" r="104" fill="url(#hs-glow)" />
-        <ellipse cx="160" cy="166" rx="92" ry="74" fill="none" stroke="#E59019" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="3 7" />
-        <ellipse cx="96" cy="244" rx="46" ry="6" fill="#5A3A12" opacity="0.14" />
-        <rect x="52" y="66" width="88" height="172" rx="18" fill="#1C1917" filter="url(#hs-soft)" />
-        <rect x="60" y="78" width="72" height="140" rx="11" fill="#FFF8EE" />
-        <rect x="80" y="70" width="32" height="4" rx="2" fill="#3A3634" />
-        <rect x="68" y="90" width="56" height="34" rx="7" fill="#F89200" opacity="0.85" />
-        <path d="M91 100v14l11-7z" fill="#FFF8EE" />
-        <rect x="68" y="132" width="56" height="8" rx="4" fill="#FDD6A0" />
-        <rect x="68" y="146" width="40" height="8" rx="4" fill="#FDD6A0" opacity="0.7" />
-        <rect x="68" y="166" width="25" height="25" rx="6" fill="#F8E6CD" />
-        <rect x="99" y="166" width="25" height="25" rx="6" fill="#F8E6CD" />
-        <circle cx="80.5" cy="178.5" r="5" fill="#E59019" opacity="0.6" />
-        <path d="M107 178.5h9M111.5 174v9" stroke="#E59019" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-        <circle cx="96" cy="208" r="3" fill="#1C1917" opacity="0.2" />
-        {home.map((item) => (
-          <g key={item.label}>
-            <path d={`M140 ${(item.y + 152) / 2} Q ${(140 + item.x) / 2} ${item.y} ${item.x - 26} ${item.y}`} fill="none" stroke="#E59019" strokeWidth="1.2" strokeOpacity="0.55" />
-            <circle cx={item.x} cy={item.y} r="26" fill="#FFF8EE" filter="url(#hs-soft)" />
-            <circle cx={item.x} cy={item.y} r="20" fill="#FCE3BF" />
-            <SvgIcon name={item.icon} x={item.x - 12} y={item.y - 12} size={24} color="#C26A0A" />
-            <text x={item.x + 34} y={item.y + 5} fill="#6B4410" fontSize="13" fontWeight="700" fontFamily={face}>{item.label}</text>
-          </g>
-        ))}
-      </g>
-      <text x="32" y="38" fill="#C26A0A" fontSize="18" fontWeight="800" fontFamily={face}>At home</text>
-      <text x="32" y="56" fill="#8A5A12" fontSize="12" fontFamily={face}>19:00, the room goes quiet</text>
-      <text x="32" y="276" fill="#8A5A12" fontSize="13" fontWeight="600" fontFamily={face}>Alone with the phone</text>
-
-      <g clipPath="url(#hs-clip-school)" filter="url(#hs-grain)">
-        <rect x="392" y="8" width="360" height="284" fill="url(#hs-school)" />
-        <circle cx="712" cy="44" r="46" fill="url(#hs-sun)" />
-        <circle cx="712" cy="44" r="13" fill="#FFE17A" />
-        <path d="M712 20v-6M712 74v-6M688 44h-6M742 44h-6M695 27l-4-4M733 65l-4-4M729 27l4-4M691 65l4-4" stroke="#F2C14E" strokeWidth="2" strokeLinecap="round" />
-        <path d="M392 252c40-14 90-16 140-6s120 8 220-8v54H392z" fill="#C9DDAF" />
-        <path d="M392 266c60-10 120-8 190 0s110 4 170-6v32H392z" fill="#B3CF92" />
-        <circle cx="720" cy="226" r="22" fill="#7FAF6A" />
-        <circle cx="704" cy="236" r="16" fill="#8FBC77" />
-        <path d="M716 246v20" stroke="#7A5A3A" strokeWidth="4" strokeLinecap="round" />
-        <rect x="418" y="70" width="160" height="104" rx="8" fill="#9A774F" filter="url(#hs-soft)" />
-        <rect x="425" y="77" width="146" height="90" rx="4" fill="#2F5D45" />
-        <text x="438" y="104" fill="#F1F6E6" fontSize="15" fontFamily="'Comic Sans MS', 'Marker Felt', cursive" opacity="0.9">a² + b² = c²</text>
-        <path d="M440 150l18-16 16 8 22-22 18 10" fill="none" stroke="#DBEE7B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
-        <path d="M548 128l3 6 6.6 1-4.8 4.6 1.2 6.4-6-3.2-6 3.2 1.2-6.4-4.8-4.6 6.6-1z" fill="none" stroke="#FDD6A0" strokeWidth="1.5" />
-        <rect x="430" y="174" width="136" height="5" rx="2" fill="#7A5A3A" />
-        {[446, 484, 522, 560].map((x, i) => (
-          <g key={x}>
-            <path d={`M${x - 14} 232c0-14 6-22 14-22s14 8 14 22z`} fill={['#4E8A5B', '#F89200', '#4D7FCB', '#A57CC9'][i]} />
-            <circle cx={x} cy="200" r="10" fill={art.skin} />
-            <path d={`M${x - 10} 198c0-8 6-11 10-11s10 3 10 11c-3-3-6-4-10-4s-7 1-10 4z`} fill={art.hair} />
-          </g>
-        ))}
-        <rect x="424" y="232" width="152" height="8" rx="3" fill={art.wood} />
-        {school.map((item, i) => (
-          <g key={item.label}>
-            <circle cx={620} cy={92 + i * 54} r="22" fill="#FFF8EE" filter="url(#hs-soft)" />
-            <circle cx={620} cy={92 + i * 54} r="17" fill="#E3ECD4" />
-            <SvgIcon name={item.icon} x={609} y={81 + i * 54} size={22} color="#266B38" />
-            <text x="652" y={97 + i * 54} fill="#2F4A37" fontSize="13" fontWeight="700" fontFamily={face}>{item.label}</text>
-          </g>
-        ))}
-      </g>
-      <text x="416" y="38" fill="#266B38" fontSize="18" fontWeight="800" fontFamily={face}>At school</text>
-      <text x="416" y="56" fill="#47574C" fontSize="12" fontFamily={face}>08:00–16:30, a full room</text>
-      <text x="416" y="276" fill="#2F4A37" fontSize="13" fontWeight="600" fontFamily={face}>Structure, company, and motion</text>
-    </svg>
-  );
-}
-
-function HabitLoop() {
-  const steps = [
-    { label: 'Open', icon: 'phone', time: '19:00' },
-    { label: 'Notice', icon: 'bell', time: '19:02' },
-    { label: 'Reply', icon: 'reply', time: '19:10' },
-    { label: 'Browse', icon: 'scroll', time: '19:40' },
-    { label: 'Lose it', icon: 'lost', time: '21:00' },
-  ];
-  return (
-    <svg viewBox="0 0 880 240" className="w-full" role="img" aria-label="Habit loop: open the phone, notice a cue, reply, keep browsing, lose the task, then repeat">
-      <defs>
-        <linearGradient id="hl-track" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="790" y2="0">
-          <stop offset="0" stopColor="#FDE3C4" />
-          <stop offset="1" stopColor="#F89200" />
-        </linearGradient>
-        <radialGradient id="hl-node" cx="40%" cy="35%" r="70%">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="1" stopColor="#FFEBD3" />
-        </radialGradient>
-        <radialGradient id="hl-last" cx="40%" cy="35%" r="70%">
-          <stop offset="0" stopColor="#F9A93C" />
-          <stop offset="1" stopColor="#C2410C" />
-        </radialGradient>
-        <radialGradient id="hl-halo">
-          <stop offset="0" stopColor="#F89200" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#F89200" stopOpacity="0" />
-        </radialGradient>
-        <filter id="pb-node" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#C2410C" floodOpacity="0.2" />
-        </filter>
-        <marker id="hl-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0 10 5 0 10z" fill="#F89200" />
-        </marker>
-      </defs>
-      <path d="M90 86 H790" stroke="url(#hl-track)" strokeWidth="12" strokeLinecap="round" opacity="0.55" />
-      <path d="M90 86 H790" stroke="#FFF8EE" strokeWidth="2" strokeDasharray="1 14" strokeLinecap="round" />
-      <path d="M826 104 C866 146 846 196 726 196 H170 C70 196 36 156 50 114" fill="none" stroke="#F89200" strokeWidth="2" strokeDasharray="7 6" markerEnd="url(#hl-arrow)" />
-      {[220, 380, 540, 700].map((x, i) => (
-        <circle key={x} cx={x} cy={196} r={2.4 - i * 0.4} fill="#F89200" opacity={0.7 - i * 0.12} />
-      ))}
-      {steps.map((step, i) => {
-        const x = 90 + i * 175;
-        const last = i === steps.length - 1;
-        return (
-          <g key={step.label}>
-            <circle cx={x} cy="86" r="50" fill="url(#hl-halo)" />
-            <circle cx={x} cy="86" r="33" fill={last ? 'url(#hl-last)' : 'url(#hl-node)'} stroke="#F89200" strokeWidth="2" filter="url(#pb-node)" />
-            <circle cx={x} cy="86" r="26" fill="none" stroke={last ? '#FFE3C4' : '#F89200'} strokeOpacity="0.35" strokeDasharray="2 3" />
-            <SvgIcon name={step.icon} x={x - 16} y={70} size={32} color={last ? '#FFF8EE' : '#C2410C'} />
-            <circle cx={x + 24} cy="60" r="10" fill="#1C1917" />
-            <text x={x + 24} y="64" textAnchor="middle" fill="#FFF8EE" fontSize="11" fontWeight="800" fontFamily={face}>{i + 1}</text>
-            <text x={x} y="144" textAnchor="middle" fill="#3A3C38" fontSize="14" fontWeight="800" fontFamily={face}>{step.label}</text>
-            <text x={x} y="162" textAnchor="middle" fill="#C2410C" fillOpacity={0.45 + i * 0.12} fontSize="11" fontFamily="ui-monospace, Menlo, monospace">{step.time}</text>
-          </g>
-        );
-      })}
-      <rect x="370" y="208" width="140" height="26" rx="13" fill="#FFF3E6" stroke="#F89200" strokeOpacity="0.5" />
-      <text x="440" y="225" textAnchor="middle" fill="#C2410C" fontSize="12" fontWeight="800" fontFamily={face}>The loop starts again</text>
     </svg>
   );
 }
@@ -1202,6 +966,7 @@ function TimerRing() {
 }
 
 export default function PullBackStudy() {
+  const t = useTx();
   return (
     <>
       <div className="flex flex-col md:flex-row gap-[var(--space-lg)] mb-[var(--space-xxxl)] items-start">
@@ -1265,19 +1030,26 @@ export default function PullBackStudy() {
         <p className="text-[1.15rem] leading-relaxed max-w-3xl mb-[var(--space-lg)]">
           Children come home without the structure of school. There is no classroom atmosphere, no teacher nearby, and no classmates around the table. Homework becomes something they manage alone.
         </p>
-        <Frame>
-          <HomeSchool />
+        <HomeOrSchool />
+        <Frame ratio="wide" className="mt-[var(--space-md)]">
           <ConstantlyChart />
         </Frame>
       </Block>
 
       <Block title="Design scope">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--space-md)]">
-          {scope.map((item, index) => (
-            <div key={item.label} className="relative">
-              <span className="absolute top-3 right-4 text-[2rem] font-bold leading-none text-[#266B38]/15">{index + 1}</span>
-              <IconTile name={item.icon} label={item.label} />
-            </div>
+          {[
+            t('Create a friendly virtual room for home study', '打造一个友好的虚拟房间，用于在家学习'),
+            t('Use social presence to increase motivation', '用陪伴感提升学习动力'),
+            t('Keep interaction simple, safe, and learning-focused', '让交互简单、安全、专注学习'),
+          ].map((label, index) => (
+            <motion.figure key={label} className="m-0" whileHover={{ y: -6, rotate: index === 1 ? 0 : index === 0 ? -1 : 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
+              <img src={`./pullback/real/scope-${index + 1}.webp`} alt="" className="w-full aspect-[440/295] object-cover rounded-2xl" />
+              <figcaption className="mt-2 flex gap-3 items-baseline">
+                <span className="text-[2rem] font-bold leading-none text-[#24633E]">{index + 1}.</span>
+                <span className="text-[1rem] leading-snug">{label}</span>
+              </figcaption>
+            </motion.figure>
           ))}
         </div>
       </Block>
@@ -1306,9 +1078,9 @@ export default function PullBackStudy() {
             </figure>
           ))}
         </div>
-        <Frame ratio="wide" className="mb-[var(--space-md)]">
-          <HabitLoop />
-        </Frame>
+        <div className="mb-[var(--space-md)]">
+          <DriftDemo />
+        </div>
         <Frame>
           <SystemsMap />
         </Frame>
@@ -1370,24 +1142,10 @@ export default function PullBackStudy() {
         <p className="text-[1.05rem] text-[var(--color-text-muted)] max-w-3xl mb-[var(--space-lg)] leading-relaxed">
           Two parents and one middle school student. The aim was to understand motivation, digital distraction, and what a self-directed study session actually feels like.
         </p>
-        <div className="phone-swipe grid grid-cols-1 md:grid-cols-3 gap-[var(--space-lg)] mb-[var(--space-xl)]">
-          {people.map((person, index) => (
-            <article key={person.name} className="rounded-2xl px-[var(--space-lg)] py-[var(--space-md)] bg-black/[0.03]">
-              <div className="w-16 h-16 rounded-full mb-[var(--space-sm)] flex items-center justify-center" style={{ background: 'linear-gradient(180deg, #FFE59C, #B0DB60)', border: `1px dashed ${index === 1 ? '#CD5000' : '#3D563C'}`, color: index === 1 ? '#CD5000' : '#266B38' }}>
-                <Icon name={index === 1 ? 'people' : 'user'} className="w-8 h-8" />
-              </div>
-              <p className="text-[1.2rem] font-medium">{person.name}</p>
-              <p className="type-caption mb-[var(--space-sm)]">{person.meta}</p>
-              <p className="leading-relaxed mb-[var(--space-sm)]">{person.need}</p>
-              <p className="type-body text-[var(--color-text-muted)] leading-relaxed">{person.note}</p>
-            </article>
-          ))}
+        <div className="mb-[var(--space-xl)]">
+          <Interviewees />
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-[var(--space-md)]">
-          {clusters.map((item) => (
-            <IconTile key={item.title} name={item.icon} label={item.title} tone="#F89200" />
-          ))}
-        </div>
+        <AffinityBoard />
       </Block>
 
       <Block title="Competitor analysis">
@@ -1487,18 +1245,7 @@ export default function PullBackStudy() {
 
       <Block title="Weekday evening">
         <p className="mb-[var(--space-lg)] text-[var(--color-text-muted)]">19:00–22:30. Zixuan finishes the daily math review.</p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-[var(--space-md)]">
-          {journey.map((step, index) => (
-            <div key={step.stage} className="text-center flex flex-col items-center">
-              <span className="w-16 h-16 mb-2 rounded-full border border-[#24633E]/20 bg-[#F7F3EA] flex items-center justify-center">
-                <img src={journeyArt[index]} alt="" className="w-10 h-10 object-contain" />
-              </span>
-              <p className="type-caption text-[#266B38]">{step.time}</p>
-              <p className="font-medium leading-tight mt-1">{step.stage}</p>
-              <p className="text-[0.9rem] text-[var(--color-text-muted)] mt-1">{step.support}</p>
-            </div>
-          ))}
-        </div>
+        <EveningScrubber art={journeyArt} />
       </Block>
 
       <Block title="Design guide">
@@ -1525,6 +1272,10 @@ export default function PullBackStudy() {
           </p>
         </div>
         <p className="type-body text-[var(--color-text-muted)]">Navigation: Home, Stats, Settings. Selected state is the primary green.</p>
+      </Block>
+
+      <Block title={t('Try a session', '体验一次专注')}>
+        <FocusGarden />
       </Block>
 
       <Block title="How it was built">
@@ -1558,14 +1309,12 @@ export default function PullBackStudy() {
       </Block>
 
       <Block title="Interface">
-        <Frame tone="#F1ECE2" className="mb-[var(--space-xl)] flex-row! items-start! justify-between! gap-[2%]! px-[4%]!">
-          {screens.map((screen, index) => (
-            <figure key={screen.label} className="m-0 flex-1 min-w-0 h-[86%] flex flex-col items-center" style={{ marginTop: index % 2 === 0 ? 0 : '3%' }}>
-              <img src={screen.src} alt={screen.label} className="min-h-0 flex-1 w-auto max-w-full object-contain" />
-              <figcaption className="type-caption mt-2 text-center leading-tight">{screen.label}</figcaption>
-            </figure>
-          ))}
-        </Frame>
+        <div className="mb-[var(--space-lg)]">
+          <AppGallery />
+        </div>
+        <div className="mb-[var(--space-xl)]">
+          <WireframeCompare />
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--space-lg)]">
           {setup.map((item, index) => (
             <div key={item.title} className="flex gap-[var(--space-md)]">
